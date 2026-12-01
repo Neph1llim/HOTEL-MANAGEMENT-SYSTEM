@@ -63,7 +63,7 @@ include 'head.php'; ?>
   <ul id="vl" class="list"></ul>
   <h2 data-t>What you can win</h2>
   <ul class="list"><?php foreach (wheelPrizes($pdo) as $p)
-    echo '<li>' . htmlspecialchars($p['label']) . '<b>' . pctText($p['chance']) . '%</b></li>'; ?>
+    echo '<li><span data-pz>' . htmlspecialchars($p['label']) . '</span><b>' . pctText($p['chance']) . '%</b></li>'; ?>
   </ul>
   <p class="mu" data-t>Free room vouchers cover the room rate for the room and the number of nights named in the reward.
     Extra guest fees still apply.</p>

@@ -35,7 +35,7 @@ const TL = {
   Cancellation: "Pagkansela",
   Damage: "Pinsala",
   "No smoking": "Bawal manigarilyo",
-  "Quiet hours": "Tahimik na oras",
+  "Quiet hours": "Oras ng katahimikan",
   "A downpayment secures your reservation. The balance is paid at check-in.":
     "Kinukumpirma ng downpayment ang inyong reserbasyon. Babayaran ang balanse sa check-in.",
   "Cancellations less than 3 days before check-in are non-refundable.":
@@ -68,7 +68,7 @@ const TL = {
   "Number of guests": "Bilang ng bisita",
   "Continue to payment": "Magpatuloy sa bayad",
   "Your reservation summary": "Buod ng inyong reserbasyon",
-  "Additional guests": "Dagdag na bisita",
+  "Additional guests": "Mga dagdag na bisita",
   "Estimated total": "Tinatayang kabuuan",
   "50% downpayment": "50% downpayment",
   "Balance due upon check-in": "Balanse na babayaran sa check-in",
@@ -138,7 +138,7 @@ const TL = {
     "Nakansela na ang reserbasyon. Ayon sa Mga Tuntunin at Kondisyon, hindi na maibabalik ang downpayment.",
   "Reserve a Room": "Mag-reserba ng kwarto",
   "My Reservations": "Aking mga Reserbasyon",
-  "My Points & Rewards": "Aking Puntos at Gantimpala",
+  "My Points & Rewards": "Aking Puntos at Premyo",
   "My Vouchers": "Aking mga Voucher",
   "Account Profile": "Profile ng Account",
   "Terms & Conditions": "Mga Tuntunin at Kondisyon",
@@ -155,7 +155,7 @@ const TL = {
   "About us": "Tungkol sa amin",
   Rooms: "Mga Kwarto",
   "Book now": "Mag-book na",
-  Rewards: "Gantimpala",
+  Rewards: "Premyo",
   "Foothills of the mountains, Philippines": "Paanan ng kabundukan, Pilipinas",
   "Open Monday to Sunday": "Bukas Lunes hanggang Linggo",
   "Check-in": "Check-in",
@@ -217,24 +217,24 @@ const TL = {
   "No smoking: Smoking inside guest rooms is prohibited. Violations are fined ₱2,000.":
     "Bawal manigarilyo: Bawal ang paninigarilyo sa loob ng mga kwarto. May multang ₱2,000 ang lalabag.",
   "Quiet hours: Keep noise low after 10:00 PM around the accommodation areas.":
-    "Tahimik na oras: Hinaan ang ingay pagkatapos ng 10:00 PM sa paligid ng mga tuluyan.",
+    "Oras ng katahimikan: Hinaan ang ingay pagkatapos ng 10:00 PM sa paligid ng mga tuluyan.",
   "I agree to the terms and conditions":
     "Sumasang-ayon ako sa mga tuntunin at kondisyon",
   "Confirm reservation": "Kumpirmahin ang reserbasyon",
   Cancel: "Kanselahin",
   "Please accept the Terms & Conditions":
     "Pakitanggap ang mga Tuntunin at Kondisyon",
-  "My points and rewards": "Aking puntos at gantimpala",
+  "My points and rewards": "Aking puntos at premyo",
   "Show my points": "Ipakita ang puntos ko",
   points: "puntos",
   "You earn 1% of what you spend after each completed stay. Each spin costs 100 points.":
-    "Kumikita ka ng 1% ng ginastos mo pagkatapos ng bawat natapos na pananatili. 100 puntos bawat ikot.",
-  "Spin for 100 points": "Umikot para sa 100 puntos",
+    "Makakakuha ka ng puntos katumbas ng 1% ng bawat kumpletong pananatili. 100 puntos ang magagamit bawat ikot.",
+  "Spin for 100 points": "Paikutin gamit ang 100 puntos",
   "Your vouchers": "Mga voucher mo",
   "What you can win": "Maaari mong mapanalunan",
   "You won": "Nanalo ka ng",
   "Free room vouchers cover the room rate for the room and the number of nights named in the reward. Extra guest fees still apply.":
-    "Sakop ng libreng voucher ang presyo ng kwarto para sa kwarto at bilang ng gabing nakasaad sa pangalan ng gantimpala. May bayad pa rin ang dagdag na bisita.",
+    "Sakop ng libreng voucher ang presyo ng kwarto para sa kwarto at bilang ng gabing nakasaad sa pangalan ng napanalunan. May bayad pa rin ang mga dagdag na bisita.",
   "2 to 3 guests": "2 hanggang 3 bisita",
   "4 to 5 guests": "4 hanggang 5 bisita",
   "Up to 30 guests": "Hanggang 30 bisita",
@@ -255,7 +255,7 @@ const TL = {
   "Cancelled automatically: no payment received within 24 hours.":
     "Awtomatikong nakansela: walang natanggap na bayad sa loob ng 24 oras.",
   "Refund pending: the hotel will contact you.":
-    "Nakabinbin ang refund: makikipag-ugnayan ang hotel.",
+    "Nakapending ang refund: makikipag-ugnayan ang hotel.",
   Refunded: "Naibalik na ang bayad",
   "Downpayment kept (non-refundable).": "Hindi na maibabalik ang downpayment.",
   "Your payment is being verified. You can cancel once it is reviewed.":
@@ -264,7 +264,7 @@ const TL = {
 };
 Object.assign(TL, { "This voucher has expired": "Expired na ang voucher na ito", "Use by": "Gamitin bago ang", "Expired": "Expired na", "Expires today": "Mag-e-expire ngayon", "1 day left": "1 araw na lang", "days left": "araw na lang", "No expiry": "Walang expiry" });
 Object.assign(TL, {
- "Policies": "Patakaran",
+ "Policies": "Mga patakaran",
  "Book now": "Mag-book",
  "Guests are billed for any damage or loss to hotel property, furniture or fixtures.": "Sisingilin ang bisita sa anumang pinsala o pagkawala ng ari-arian, kasangkapan o kagamitan ng hotel.",
  "Damage: Guests are billed for any damage or loss to hotel property, furniture or fixtures.": "Pinsala: Sisingilin ang bisita sa anumang pinsala o pagkawala ng ari-arian, kasangkapan o kagamitan ng hotel.",
@@ -307,7 +307,7 @@ Object.assign(TL, {
  "A bright and orderly hallway leading to the guest rooms, offering guests a pleasant and comfortable passage throughout the hotel.": "Maliwanag at maayos na pasilyo patungo sa mga kwarto, na nagbibigay sa mga bisita ng kaaya-aya at komportableng daanan sa buong hotel."
 });
 Object.assign(TL, {
- "Rooms": "Kwarto", "Policies": "Patakaran", "Book now": "Mag-book",
+ "Rooms": "Kwarto", "Policies": " Patakaran", "Book now": "Mag-book",
  "Relax in a comfortable, thoughtfully appointed ideal room for couples, friends, or a small family.": "Magpahinga sa komportable at maayos na kwartong angkop para sa magkapareha, magkakaibigan o maliit na pamilya.",
  "Enjoy more space and comfort together, with room for family stays and shared moments.": "Mas maluwag at mas komportableng espasyo para sa pananatili ng pamilya at sa mga sandaling magkakasama.",
  "Good for up to 30 guests (maximum 40)": "Para sa hanggang 30 bisita (maaaring umabot sa 40)",
@@ -323,16 +323,44 @@ Object.assign(TL, {
  "An exterior view of the hotel building, with landscaped grounds and an illuminated pool area.": "Tanaw sa labas ng gusali ng hotel, kasama ang maayos na bakuran at ang pool area na may ilaw.",
  "A welcoming hotel lounge with comfortable seating, warm lighting, and a relaxed atmosphere for guests to unwind.": "Magiliw na lounge ng hotel na may komportableng upuan, maaliwalas na ilaw at payapang kapaligiran para makapagpahinga ang mga bisita."
 });
+Object.assign(TL, {
+  "See rooms": "Tingnan ang mga kwarto",
+  "View gallery": "Tingnan ang galerya",
+  "Mark all as read": "Markahan lahat bilang nabasa",
+  All: "Lahat",
+  Unread: "Hindi pa nababasa",
+  "Unread: mark as read": "Hindi pa nababasa: markahan bilang nabasa",
+  "just now": "Ngayon lang",
+  "You’re all caught up.": "Wala na kayong hindi pa nababasa.",
+  "No unread notifications.": "Walang hindi pa nababasang abiso.",
+  "No notifications yet. Booking updates and rewards will show up here.": "Wala pang abiso. Dito lalabas ang mga update sa reserbasyon at napanalunan.",
+  "to see your notifications.": "para makita ang inyong mga abiso.",
+  "Could not load notifications. Please try again.": "Hindi ma-load ang mga abiso. Subukan muli.",
+  "Showing your 100 most recent notifications.": "Ipinapakita ang inyong 100 pinakabagong abiso.",
+  Refund: "Refund", Alert: "Babala", Points: "Puntos", Reward: "premyo", Booking: "Reserbasyon", Update: "Update"
+});
 let lang = localStorage.lang || 'en';
 const t = s => {
   if (lang != 'tl') return s; let m = /^(\d+) photographs$/.exec(s); if (m) return `${m[1]} na larawan`;
   if (m = /^(\d+) of (\d+)$/.exec(s)) return `${m[1]} sa ${m[2]}`;
   if (m = /^Maximum capacity is (\d+) guests$/.exec(s)) return `Hanggang ${m[1]} bisita lamang`;
-  if (m = /^You earn ([\d.]+)% of what you spend after each completed stay\. Each spin costs (\d+) points\.$/.exec(s)) return `Kumikita ka ng ${m[1]}% ng ginastos mo pagkatapos ng bawat natapos na pananatili. ${m[2]} puntos bawat ikot.`;
+  if (m = /^You earn ([\d.]+)% of what you spend after each completed stay\. Each spin costs (\d+) points\.$/.exec(s)) return `Makakakuha ka ng puntos katumbas ng ${m[1]}% sa bawat kumpletong pananatili. ${m[2]} puntos bawat ikot.`;
   if (m = /^Pay before (.+) or the room will be released\.$/.exec(s)) return `Magbayad bago ang ${m[1]} o ilalabas ang kwarto.`;
-  if (m = /^Reservation cancelled\. Your refund of (.+) is now pending; the hotel will contact you\.$/.exec(s)) return `Nakansela na ang reserbasyon. Nakabinbin ang refund na ${m[1]}; makikipag-ugnayan ang hotel.`;
+  if (m = /^Reservation cancelled\. Your refund of (.+) is now pending; the hotel will contact you\.$/.exec(s)) return `Nakansela na ang reserbasyon. Nakapending ang refund na ${m[1]}; makikipag-ugnayan ang hotel.`;
   if (m = /^New vouchers are valid for (\d+) days\. Book before the use-by date\.$/.exec(s)) return `Ang mga bagong voucher ay may bisa nang ${m[1]} araw. Mag-book bago ang use-by date.`;
+  if (m = /^(\d+) unread$/.exec(s)) return `${m[1]} ang hindi pa nababasa`;
+  if (m = /^(\d+) min ago$/.exec(s)) return `${m[1]} min ang nakalipas`;
+  if (m = /^(\d+) h ago$/.exec(s)) return `${m[1]} oras ang nakalipas`;
   return TL[s] || s
+};
+/* wheel prize labels come from Admin > Rewards (English): exact TL entry first, then these patterns */
+const tp = (s) => {
+  if (lang != "tl") return s;
+  let m;
+  if (TL[s]) return TL[s];
+  if ((m = /^(\d+)% (?:off|discount)$/i.exec(s))) return `${m[1]}% diskwento`;
+  if ((m = /^Free (\d+)[- ]nights?(?: (?:stay |room )?(?:in|at|of))? (.+)$/i.exec(s))) return `Libreng ${m[1]} gabi sa ${m[2]}`;
+  return s;
 };
 const ymd = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -359,8 +387,12 @@ const allV = (r) => [...r.vouchers, ...(r.expired_vouchers || [])];
 function applyLang() {
   document.documentElement.lang = lang;
   $$("[data-t]").forEach((e) => {
-    e.dataset.en ??= e.textContent.trim();
+    e.dataset.en ??= e.textContent.replace(/\s+/g, " ").trim();
     e.textContent = t(e.dataset.en);
+  });
+  $$("[data-pz]").forEach((e) => {
+    e.dataset.en ??= e.textContent.replace(/\s+/g, " ").trim();
+    e.textContent = tp(e.dataset.en);
   });
   if ($("#lang")) $("#lang").textContent = lang == "en" ? "TL" : "EN";
 }
@@ -1198,13 +1230,19 @@ if ($("#wheel")) {
       soon = !x && v.expires && +v.days_left <= 7;
     return `<li class="vch${x ? " out" : soon ? " soon" : ""}"><span>${esc(v.prize)}<small>${esc(v.code)}</small></span><span class="vexp"><b>${v.expires ? `${esc(t(x ? "Expired" : "Use by"))} ${esc(v.expires)}` : esc(t("No expiry"))}</b>${x ? "" : `<small>${esc(vLeft(v))}</small>`}</span></li>`;
   };
-  const show = (r) => {
-    $("#pts").textContent = r.guest.points;
-    $("#spin").disabled = r.guest.points < 100;
+  let LR = null;
+  const showV = (r) => {
     $("#vl").innerHTML =
       (allV(r).map(vItem).join("") || '<li class="mu">—</li>') +
       (r.guest.vip ? "<li>VIP</li>" : "");
   };
+  const show = (r) => {
+    LR = r;
+    $("#pts").textContent = r.guest.points;
+    $("#spin").disabled = r.guest.points < 100;
+    showV(r);
+  };
+  if ($("#lang")) $("#lang").addEventListener("click", () => LR && showV(LR));
   const load = async () => {
     const r = await post("lookup");
     $("#rmsg").innerHTML = r.error
