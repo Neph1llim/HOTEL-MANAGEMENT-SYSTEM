@@ -1,8 +1,8 @@
 <?php include 'head.php'; ?>
 <style>
 .lgnpage{--c-bg:#FDFBF6;--c-in:#fff;--c-tx:#0A2214;--c-mu:#4E6556;--c-ln:#DDD5C0;--c-err:#A64B3C;--c-ok:#2B6E47;--c-gtx:#86640F;
-  min-height:calc(100vh - 13rem);display:grid;place-items:center;padding:2.5rem 1rem 4rem;
-  background:radial-gradient(60% 45% at 50% 0%,rgba(212,175,55,.16),transparent 70%)}
+  min-height:calc(100vh - 13rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.formside{display:grid;place-items:center;padding:2.5rem 1rem 4rem;background:radial-gradient(60% 45% at 50% 0%,rgba(212,175,55,.16),transparent 70%)}
 [data-theme=dark] .lgnpage{--c-bg:#113320;--c-in:rgba(247,244,236,.06);--c-tx:#F7F4EC;--c-mu:#A9BDB0;--c-ln:#24503A;--c-err:#E08A78;--c-ok:#7FD1A0;--c-gtx:#E8C868}
 .authcard{position:relative;width:min(100%,460px);overflow:hidden;background:var(--c-bg);color:var(--c-tx);
   border:1px solid color-mix(in srgb,#D4AF37 55%,var(--c-ln));border-radius:24px;padding:2.2rem clamp(1.3rem,5vw,2.3rem) 1.8rem;
@@ -51,8 +51,30 @@
 .swap a:hover,.swap a:focus-visible{background-size:100% 1px}
 @media(max-width:420px){.row2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.authcard,.authcard form,.authcard input,.authbtn{transition:none!important;animation:none!important}}
+/* split-screen character stage */
+.stage{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4.5rem 1.5rem 2.6rem;color:#F5F2EB;
+  background:radial-gradient(70% 50% at 50% 30%,rgba(212,175,55,.24),transparent 72%),linear-gradient(165deg,#10351F,#0A2214 72%)}
+.stage::before{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(212,175,55,.12))}
+.chars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(.1rem,1.2vw,.9rem);width:100%;max-width:560px}
+.ch{flex:1 1 0;min-width:0;animation:chbob 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
+.ch:nth-child(2){flex-basis:112%}.ch:nth-child(4){flex-basis:104%}
+.ch svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes chbob{50%{translate:0 -6px}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite;transition:opacity .2s}
+@keyframes blink{0%,93%,100%{scale:1}96%{scale:1 .1}}
+.pp{transition:transform .12s ease-out}
+.head{transform-box:fill-box;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
+.lids,.mo{opacity:0}.cheek{opacity:.32}.lids,.mo,.sm,.cheek{transition:opacity .25s}
+.away .head{transform:rotate(-16deg) translateX(-5px)}
+.away .eyes,.away .sm{opacity:0}.away .lids,.away .mo{opacity:1}.away .cheek{opacity:.75}
+.say{margin:1.5rem 0 0;padding:.7rem 1.3rem;border:1px solid rgba(212,175,55,.6);border-radius:999px;background:rgba(10,34,20,.55);font:600 .95rem var(--nav,Manrope),system-ui,sans-serif;text-align:center;transition:color .3s}
+.away .say{color:#E8C868}
+@media(max-width:900px){.lgnpage{grid-template-columns:1fr}.stage{padding:4.5rem 1rem 1.5rem}.chars{max-width:380px}.say{margin-top:.8rem}}
+@media(prefers-reduced-motion:reduce){.ch,.eyes{animation:none}.pp,.head,.lids,.mo,.sm,.cheek{transition:none}}
 </style>
 <section class="lgnpage">
+    <aside class="stage" id="stage" aria-hidden="true"><div class="chars" id="chars"></div><p class="say" id="say">Welcome to Bella Vista!</p></aside>
+    <div class="formside">
     <div class="authcard" id="authcard">
         <div class="emblem"><img src="assets/img/logo.png" alt="" onerror="this.remove()"></div>
         <p id="lerr" class="authalert" role="alert" aria-live="polite"></p>
@@ -89,6 +111,7 @@
             <button class="authbtn" data-t>Create an account</button>
             <p class="swap"><span>Already have an account?</span> <a href="#" data-go="login">Back to Log in</a></p>
         </form>
+    </div>
     </div>
 </section>
 <script>
@@ -149,6 +172,28 @@
   $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); swap(a.dataset.go) }));
   addEventListener('hashchange', () => swap(location.hash === '#register' ? 'register' : 'login'));
   if (location.hash === '#register') swap('register', false);
+  /* ---- resort characters: eyes follow the cursor, look away while a password is shown ---- */
+  const stage = $('#stage'), say = $('#say');
+  const EYE = x => `<g class="eye"><circle cx="${x}" cy="56" r="6.5" fill="#fff"/><circle class="pp" cx="${x}" cy="56" r="3.2" fill="#0A2214"/></g>`;
+  const FACE = '<g class="eyes">' + EYE(46) + EYE(66) + '</g><path class="lids" d="M40 57q6 5 12 0M60 57q6 5 12 0" stroke="#0A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle class="cheek" cx="39" cy="67" r="4.5" fill="#E58B8B"/><circle class="cheek" cx="73" cy="67" r="4.5" fill="#E58B8B"/><path class="sm" d="M49 68q7 7 14 0" stroke="#5A2F22" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse class="mo" cx="56" cy="70" rx="3" ry="2.8" fill="#5A2F22"/>';
+  const B = 'M16 150v-34q0-30 40-30t40 30v34z';
+  const CH = [  /* [skin, body, hair / hat] : Bellhop, Concierge, Resort host, Botanical keeper */
+    ['#F1C9A5', `<path d="${B}" fill="#0A2214"/><path d="M44 88l12 20 12-20" stroke="#D4AF37" stroke-width="3" fill="none"/><circle cx="56" cy="118" r="2.6" fill="#D4AF37"/><circle cx="56" cy="132" r="2.6" fill="#D4AF37"/>`, '<path d="M30 52q1-14 26-14t26 14q-10-9-26-9t-26 9z" fill="#3A2A1E"/><rect x="35" y="18" width="42" height="17" rx="5" fill="#0A2214"/><rect x="35" y="29" width="42" height="4" fill="#D4AF37"/>'],
+    ['#D9A47C', `<path d="${B}" fill="#F5F2EB"/><path d="M44 88l12 22 12-22z" fill="#0A2214"/><path d="M50 88l6 6 6-6z" fill="#D4AF37"/><circle cx="78" cy="108" r="5" fill="#D4AF37"/>`, '<path d="M30 54q-4-28 26-28t26 28q-6-16-26-16t-26 16z" fill="#1E1510"/>'],
+    ['#B67B54', `<path d="${B}" fill="#C9A23A"/><path d="M30 96q26 26 52 0" stroke="#F5F2EB" stroke-width="6" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/>`, '<g fill="#1A110C"><circle cx="38" cy="38" r="9"/><circle cx="56" cy="31" r="11"/><circle cx="74" cy="38" r="9"/><circle cx="45" cy="34" r="8"/><circle cx="67" cy="34" r="8"/></g>'],
+    ['#E8B896', `<path d="${B}" fill="#1F5A3A"/><path d="M38 92h36v58H38z" fill="#F5F2EB"/><path d="M50 120q8-14 22-12-2 15-22 12z" fill="#2B6E47"/>`, '<ellipse cx="56" cy="36" rx="40" ry="8" fill="#E3C36A"/><path d="M34 36q2-20 22-20t22 20z" fill="#E3C36A"/><rect x="34" y="30" width="44" height="5" fill="#0A2214"/>']
+  ];
+  $('#chars').innerHTML = CH.map((c, i) => `<div class="ch" style="--i:${i}"><svg viewBox="0 0 112 150"><ellipse cx="56" cy="147" rx="34" ry="4" fill="#000" opacity=".25"/>${c[1]}<rect x="48" y="78" width="16" height="12" fill="${c[0]}"/><g class="head"><circle cx="30" cy="58" r="4.5" fill="${c[0]}"/><circle cx="82" cy="58" r="4.5" fill="${c[0]}"/><circle cx="56" cy="56" r="26" fill="${c[0]}"/>${FACE}${c[2]}</g></svg></div>`).join('');
+  let mx = innerWidth * .7, my = innerHeight * .4, raf = 0;
+  const track = () => { raf = 0; $$('.eye', stage).forEach(g => {
+    const w = g.firstElementChild.getBoundingClientRect(), dx = mx - (w.left + w.width / 2), dy = my - (w.top + w.height / 2), d = Math.hypot(dx, dy) || 1, r = 2.7 * Math.min(1, d / 180);
+    g.lastElementChild.style.transform = `translate(${dx / d * r}px,${dy / d * r}px)` }) };
+  if (!rm) { addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; raf || (raf = requestAnimationFrame(track)) }, { passive: true }); track() }
+  const sync = () => {
+    const on = $$('.pwt[aria-pressed=true]').some(b => !b.closest('[hidden]'));
+    stage.classList.toggle('away', on); say.textContent = on ? 'Eyes closed. No peeking!' : 'Welcome to Bella Vista!'
+  };
+  new MutationObserver(sync).observe(card, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'hidden'] });
 })();
 </script>
 <?php include 'foot.php'; ?>

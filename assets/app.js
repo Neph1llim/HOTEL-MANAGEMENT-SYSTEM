@@ -23,9 +23,71 @@ const TL = {
   "2 to 3 guests": "2 hanggang 3 bisita", "4 to 5 guests": "4 hanggang 5 bisita", "Up to 30 guests": "Hanggang 30 bisita", "Notifications": "Mga abiso", "Paid": "Bayad na", "Balance due at check-in": "Balanse na babayaran sa check-in", "Paid in full": "Bayad na lahat", "Balance unpaid": "Hindi pa bayad na balanse", "Availability calendar": "Kalendaryo ng availability", "All rooms (rooms free)": "Lahat ng kwarto (bilang ng libre)", "Free": "Libre", "Booked": "Okupado", "Past": "Lipas na", "Click a free date to set your check-in, then another date for check-out.": "Pindutin ang libreng petsa para sa check-in, saka ang isa pa para sa check-out.", "Please pay the downpayment and upload your proof within 24 hours, or the room will be released.": "Bayaran ang downpayment at i-upload ang patunay sa loob ng 24 oras, o ilalabas ang kwarto.", "Cancelled automatically: no payment received within 24 hours.": "Awtomatikong nakansela: walang natanggap na bayad sa loob ng 24 oras.", "Refund pending: the hotel will contact you.": "Nakabinbin ang refund: makikipag-ugnayan ang hotel.", "Refunded": "Naibalik na ang bayad", "Downpayment kept (non-refundable).": "Hindi na maibabalik ang downpayment.", "Your payment is being verified. You can cancel once it is reviewed.": "Sinusuri pa ang bayad ninyo. Maaari kayong magkansela kapag natapos ang pagsusuri.", "Reservation cancelled.": "Nakansela na ang reserbasyon."
 };
 Object.assign(TL, { "This voucher has expired": "Expired na ang voucher na ito", "Use by": "Gamitin bago ang", "Expired": "Expired na", "Expires today": "Mag-e-expire ngayon", "1 day left": "1 araw na lang", "days left": "araw na lang", "No expiry": "Walang expiry" });
+Object.assign(TL, {
+ "Policies": "Patakaran",
+ "Book now": "Mag-book",
+ "Guests are billed for any damage or loss to hotel property, furniture or fixtures.": "Sisingilin ang bisita sa anumang pinsala o pagkawala ng ari-arian, kasangkapan o kagamitan ng hotel.",
+ "Damage: Guests are billed for any damage or loss to hotel property, furniture or fixtures.": "Pinsala: Sisingilin ang bisita sa anumang pinsala o pagkawala ng ari-arian, kasangkapan o kagamitan ng hotel.",
+ "Standard Rooms": "Mga Standard na Kwarto",
+ "Family Rooms": "Mga Pampamilyang Kwarto",
+ "Event Hall": "Event Hall",
+ "Good for up to 30 guests (maximum 40)": "Para sa hanggang 30 bisita (maximum na 40)",
+ "per event": "bawat event",
+ "Find the right space for a restful stay, a family getaway, or your next special gathering.": "Hanapin ang angkop na lugar para sa payapang pananatili, bakasyon ng pamilya, o susunod ninyong espesyal na pagtitipon.",
+ "Relax in a comfortable, thoughtfully appointed ideal room for couples, friends, or a small family.": "Magpahinga sa komportable at maayos na kwartong angkop para sa magkasintahan, magkakaibigan, o maliit na pamilya.",
+ "Enjoy more space and comfort together, with room for family stays and shared moments.": "Mag-enjoy sa mas maluwag at komportableng espasyo, na may lugar para sa pananatili ng pamilya at mga sandaling magkakasama.",
+ "A spacious venue for celebrations, gatherings, and special occasions, with capacity for up to 40 guests.": "Maluwag na lugar para sa mga selebrasyon, pagtitipon at espesyal na okasyon, na kayang tumanggap ng hanggang 40 bisita.",
+ "Our Gallery": "Aming Galerya",
+ "Take a closer look at our rooms, gathering spaces, and hotel surroundings. We look forward to welcoming you to Bella Vista.": "Silipin nang malapitan ang aming mga kwarto, lugar para sa pagtitipon at paligid ng hotel. Inaasahan namin ang inyong pagdating sa Bella Vista.",
+ "A closer look": "Silipin nang malapitan",
+ "Explore Bella Vista": "Tuklasin ang Bella Vista",
+ "Browse the spaces and scenes that make up the Bella Vista experience.": "Libutin ang mga lugar at tanawing bumubuo sa karanasan sa Bella Vista.",
+ "View photo": "Tingnan ang larawan",
+ "Dining Areas": "Mga Kainan",
+ "Pool & Leisure": "Pool at Libangan",
+ "Hotel & Grounds": "Hotel at Bakuran",
+ "Hotel Interiors": "Loob ng Hotel",
+ "Standard Room": "Standard na Kwarto",
+ "Family Room with Twin Beds": "Pampamilyang Kwarto na may Twin Bed",
+ "Event Hall Setup": "Ayos ng Event Hall",
+ "Indoor Dining Area": "Panloob na Kainan",
+ "Swimming Pool": "Swimming Pool",
+ "Event Hall Entrance": "Pasukan ng Event Hall",
+ "Hotel Exterior": "Labas ng Hotel",
+ "Hotel Facility": "Pasilidad ng Hotel",
+ "Hotel Interior": "Loob ng Hotel",
+ "A standard hotel room with a comfortable bed, simple furnishings, a cozy atmosphere, and natural lighting from the windows.": "Isang standard na kwarto ng hotel na may komportableng higaan, simpleng kasangkapan, maaliwalas na ambiance at natural na liwanag mula sa mga bintana.",
+ "A spacious-looking guest room arranged with twin beds, framed wall art, and a seating area by the window.": "Maluwag na kwarto ng bisita na may twin bed, mga naka-frame na dekorasyon sa dingding at upuan sa tabi ng bintana.",
+ "An event space arranged with round dining tables, chairs, and a decorated ceiling.": "Lugar para sa mga okasyon na may bilog na mesa, mga upuan at pinalamutiang kisame.",
+ "A dining room with tables, chairs, warm lighting, and greenery throughout the interior.": "Silid-kainan na may mga mesa, upuan, mainit na ilaw at luntiang halaman sa buong loob.",
+ "An outdoor swimming pool bordered by loungers, greenery, and the hotel grounds.": "Outdoor na swimming pool na napapalibutan ng mga lounger, halaman at bakuran ng hotel.",
+ "An elegant event hall entrance with refined décor and a spacious layout, creating a welcoming first impression for guests.": "Eleganteng pasukan ng event hall na may pinong dekorasyon at maluwag na ayos, na nagbibigay ng magiliw na unang impresyon sa mga bisita.",
+ "An exterior view of the hotel building, with landscaped grounds and an illuminated pool area.": "Tanaw sa labas ng gusali ng hotel, kasama ang maayos na bakuran at ang may ilaw na pool area.",
+ "A welcoming hotel lounge with comfortable seating, warm lighting, and a relaxed atmosphere for guests to unwind.": "Magiliw na lounge ng hotel na may komportableng upuan, mainit na ilaw at relaks na kapaligiran para makapagpahinga ang mga bisita.",
+ "A bright and orderly hallway leading to the guest rooms, offering guests a pleasant and comfortable passage throughout the hotel.": "Maliwanag at maayos na pasilyo patungo sa mga kwarto, na nagbibigay sa mga bisita ng kaaya-aya at komportableng daanan sa buong hotel."
+});
+Object.assign(TL, {
+ "Rooms": "Kwarto", "Policies": "Patakaran", "Book now": "Mag-book",
+ "Relax in a comfortable, thoughtfully appointed ideal room for couples, friends, or a small family.": "Magpahinga sa komportable at maayos na kwartong angkop para sa magkapareha, magkakaibigan o maliit na pamilya.",
+ "Enjoy more space and comfort together, with room for family stays and shared moments.": "Mas maluwag at mas komportableng espasyo para sa pananatili ng pamilya at sa mga sandaling magkakasama.",
+ "Good for up to 30 guests (maximum 40)": "Para sa hanggang 30 bisita (maaaring umabot sa 40)",
+ "per event": "bawat okasyon", "Covers up to 5 guests": "Sakop na ang hanggang 5 bisita",
+ "A closer look": "Mas malapitang silip",
+ "Browse the spaces and scenes that make up the Bella Vista experience.": "Tingnan ang mga lugar at tanawing bumubuo sa karanasan sa Bella Vista.",
+ "Hotel Interiors": "Loob ng Hotel", "Hotel Interior": "Interyor ng Hotel", "Indoor Dining Area": "Kainan sa Loob",
+ "A standard hotel room with a comfortable bed, simple furnishings, a cozy atmosphere, and natural lighting from the windows.": "Isang standard na kwarto ng hotel na may komportableng higaan, simpleng kasangkapan, maaliwalas na kapaligiran at natural na liwanag mula sa mga bintana.",
+ "A spacious-looking guest room arranged with twin beds, framed wall art, and a seating area by the window.": "Maluwag tingnan na kwarto ng bisita na may dalawang twin bed, mga naka-frame na likhang-sining sa dingding at upuan sa tabi ng bintana.",
+ "An event space arranged with round dining tables, chairs, and a decorated ceiling.": "Espasyo para sa mga okasyon na may mga bilog na mesa, upuan at pinalamutiang kisame.",
+ "A dining room with tables, chairs, warm lighting, and greenery throughout the interior.": "Silid-kainan na may mga mesa, upuan, maaliwalas na ilaw at luntiang halaman sa buong paligid.",
+ "An outdoor swimming pool bordered by loungers, greenery, and the hotel grounds.": "Swimming pool sa labas na napapalibutan ng mga lounger, halaman at bakuran ng hotel.",
+ "An exterior view of the hotel building, with landscaped grounds and an illuminated pool area.": "Tanaw sa labas ng gusali ng hotel, kasama ang maayos na bakuran at ang pool area na may ilaw.",
+ "A welcoming hotel lounge with comfortable seating, warm lighting, and a relaxed atmosphere for guests to unwind.": "Magiliw na lounge ng hotel na may komportableng upuan, maaliwalas na ilaw at payapang kapaligiran para makapagpahinga ang mga bisita."
+});
 let lang = localStorage.lang || 'en';
 const t = s => {
-  if (lang != 'tl') return s; let m = /^Maximum capacity is (\d+) guests$/.exec(s); if (m) return `Hanggang ${m[1]} bisita lamang`;
+  if (lang != 'tl') return s; let m = /^(\d+) photographs$/.exec(s); if (m) return `${m[1]} na larawan`;
+  if (m = /^(\d+) of (\d+)$/.exec(s)) return `${m[1]} sa ${m[2]}`;
+  if (m = /^Maximum capacity is (\d+) guests$/.exec(s)) return `Hanggang ${m[1]} bisita lamang`;
   if (m = /^You earn ([\d.]+)% of what you spend after each completed stay\. Each spin costs (\d+) points\.$/.exec(s)) return `Kumikita ka ng ${m[1]}% ng ginastos mo pagkatapos ng bawat natapos na pananatili. ${m[2]} puntos bawat ikot.`;
   if (m = /^Pay before (.+) or the room will be released\.$/.exec(s)) return `Magbayad bago ang ${m[1]} o ilalabas ang kwarto.`;
   if (m = /^Reservation cancelled\. Your refund of (.+) is now pending; the hotel will contact you\.$/.exec(s)) return `Nakansela na ang reserbasyon. Nakabinbin ang refund na ${m[1]}; makikipag-ugnayan ang hotel.`;
@@ -354,6 +416,8 @@ if ($('#wheel')) {
   addEventListener('resize', measure);
   if (document.fonts) document.fonts.ready.then(measure);
   bar.addEventListener('focusin', show);
+  /* the language switch changes label widths: re-measure so the bar stays the same size in EN and TL */
+  const lb = document.getElementById('lang'); if (lb) lb.addEventListener('click', () => setTimeout(() => { measure(); update() }, 0));
 })();
 
 /* ---- page transitions: curtain + fade/slide-in on load (CSS), fade-out before following an internal link ---- */

@@ -86,19 +86,19 @@ $galleryImages = [
     <section class="gallery-hero" aria-labelledby="gallery-title">
         <div class="gallery-hero__inner">
             <p class="gallery-eyebrow">Bella Vista Hotel &amp; Events Place</p>
-            <h1 id="gallery-title">Our Gallery</h1>
-            <p>Take a closer look at our rooms, gathering spaces, and hotel surroundings. We look forward to welcoming you to Bella Vista.</p>
+            <h1 id="gallery-title" data-t>Our Gallery</h1>
+            <p data-t>Take a closer look at our rooms, gathering spaces, and hotel surroundings. We look forward to welcoming you to Bella Vista.</p>
         </div>
     </section>
 
     <section class="gallery-content" aria-label="Hotel photo gallery">
         <div class="gallery-intro">
-            <p class="gallery-kicker">A closer look</p>
-            <h2>Explore Bella Vista</h2>
-            <p>Browse the spaces and scenes that make up the Bella Vista experience.</p>
+            <p class="gallery-kicker" data-t>A closer look</p>
+            <h2 data-t>Explore Bella Vista</h2>
+            <p data-t>Browse the spaces and scenes that make up the Bella Vista experience.</p>
         </div>
 
-        <p class="gallery-count"><?= count($galleryImages) ?> photographs</p>
+        <p class="gallery-count" data-t><?= count($galleryImages) ?> photographs</p>
 
         <div class="gallery-grid" id="gallery-grid">
             <?php foreach ($galleryImages as $index => $image): ?>
@@ -108,13 +108,13 @@ $galleryImages = [
                         <span class="gallery-card__photo">
                             <img src="<?= htmlspecialchars($image['file'], ENT_QUOTES, 'UTF-8') ?>"
                                 alt="<?= htmlspecialchars($image['alt'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
-                            <span class="gallery-card__view" aria-hidden="true">View photo <span>↗</span></span>
+                            <span class="gallery-card__view" aria-hidden="true"><span data-t>View photo</span> <span>↗</span></span>
                         </span>
                     </button>
                     <div class="gallery-card__details">
-                        <p class="gallery-card__category"><?= htmlspecialchars($image['categoryLabel'], ENT_QUOTES, 'UTF-8') ?></p>
-                        <h3><?= htmlspecialchars($image['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                        <p><?= htmlspecialchars($image['description'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <p class="gallery-card__category" data-t><?= htmlspecialchars($image['categoryLabel'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <h3 data-t><?= htmlspecialchars($image['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <p data-t><?= htmlspecialchars($image['description'], ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                 </article>
             <?php endforeach; ?>
@@ -222,9 +222,9 @@ body.gallery-lightbox-open { overflow:hidden; }
         return {
             src: image.getAttribute('src'),
             alt: image.alt,
-            title: card.querySelector('h3').textContent,
-            description: card.querySelector('.gallery-card__details > p:last-child').textContent,
-            category: card.querySelector('.gallery-card__category').textContent,
+            title: card.querySelector('h3').dataset.en || card.querySelector('h3').textContent.trim(),
+            description: (card.querySelector('.gallery-card__details > p:last-child').dataset.en || card.querySelector('.gallery-card__details > p:last-child').textContent.trim()),
+            category: card.querySelector('.gallery-card__category').dataset.en || card.querySelector('.gallery-card__category').textContent.trim(),
             filter: card.dataset.category
         };
     });
@@ -238,10 +238,10 @@ body.gallery-lightbox-open { overflow:hidden; }
         // Restart the entrance animation for every image selection.
         void previewImage.offsetWidth;
         previewImage.classList.add('is-entering');
-        previewTitle.textContent = data.title;
-        previewDescription.textContent = data.description;
-        previewCategory.textContent = data.category;
-        counter.textContent = `${currentIndex + 1} of ${visibleIndexes.length}`;
+        previewTitle.textContent = t(data.title);
+        previewDescription.textContent = t(data.description);
+        previewCategory.textContent = t(data.category);
+        counter.textContent = t(`${currentIndex + 1} of ${visibleIndexes.length}`);
         previous.disabled = visibleIndexes.length < 2;
         next.disabled = visibleIndexes.length < 2;
     }
@@ -271,6 +271,9 @@ body.gallery-lightbox-open { overflow:hidden; }
     previous.addEventListener('click', () => showImage(currentIndex - 1));
     next.addEventListener('click', () => showImage(currentIndex + 1));
     lightbox.querySelectorAll('[data-lightbox-close]').forEach(button => button.addEventListener('click', closeLightbox));
+
+    const langBtn = document.getElementById('lang');
+    if (langBtn) langBtn.addEventListener('click', () => setTimeout(() => { if (!lightbox.hidden) showImage(currentIndex); }, 0));
 
     document.addEventListener('keydown', event => {
         if (lightbox.hidden) return;

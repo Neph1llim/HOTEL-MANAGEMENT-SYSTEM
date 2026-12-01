@@ -14,10 +14,13 @@ $imageFiles = [
     'room a' => 'room-a.png',
     'room b' => 'room-bbb.png',
     'room c' => 'room-a.png',
+    'room d' => 'room-a.png',
     'fr1' => 'fr1.png',
     'fr2' => 'fr2-copy.png',
     'fr3' => 'fr3.png',
+    'fr4' => 'fr4.png',
     'event hall' => 'event-hall.png',
+    'event hall2' => 'event-hall.png',
 ];
 
 $rooms = $pdo->query('SELECT * FROM rooms WHERE active=1 ORDER BY id')->fetchAll();
