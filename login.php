@@ -1,15 +1,14 @@
 <?php include 'head.php'; ?>
 <style>
-.lgnpage{--c-bg:#FDFBF6;--c-in:#fff;--c-tx:#0A2214;--c-mu:#4E6556;--c-ln:#DDD5C0;--c-err:#A64B3C;--c-ok:#2B6E47;--c-gtx:#86640F;
-  min-height:calc(100vh - 13rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.formside{display:grid;place-items:center;padding:2.5rem 1rem 4rem;background:radial-gradient(60% 45% at 50% 0%,rgba(212,175,55,.16),transparent 70%)}
+.lgnpage{--c-bg:#F5F2EB;--c-in:#fff;--c-tx:#0A2214;--c-mu:#4E6556;--c-ln:#DDD5C0;--c-err:#A64B3C;--c-ok:#2B6E47;--c-gtx:#86640F;
+  --lp-h:calc(100vh - 13rem);box-sizing:border-box;position:relative;overflow-x:hidden;overflow-y:auto;display:grid;grid-template-columns:auto var(--cw);justify-content:center;column-gap:var(--gap);padding:1rem;height:var(--lp-h);min-height:30rem;background:#0A2214}
+@supports(height:100dvh){.lgnpage{--lp-h:calc(100dvh - 13rem)}}
 [data-theme=dark] .lgnpage{--c-bg:#113320;--c-in:rgba(247,244,236,.06);--c-tx:#F7F4EC;--c-mu:#A9BDB0;--c-ln:#24503A;--c-err:#E08A78;--c-ok:#7FD1A0;--c-gtx:#E8C868}
-.authcard{position:relative;width:min(100%,460px);overflow:hidden;background:var(--c-bg);color:var(--c-tx);
-  border:1px solid color-mix(in srgb,#D4AF37 55%,var(--c-ln));border-radius:24px;padding:2.2rem clamp(1.3rem,5vw,2.3rem) 1.8rem;
-  box-shadow:inset 0 1px 0 rgba(212,175,55,.35),0 30px 60px -30px rgba(10,34,20,.55),0 0 0 6px rgba(212,175,55,.06);
-  transition:height .45s cubic-bezier(.22,.61,.36,1),box-shadow .4s ease}
-.authcard:focus-within{box-shadow:inset 0 1px 0 rgba(212,175,55,.5),0 36px 70px -30px rgba(10,34,20,.65),0 0 0 6px rgba(212,175,55,.14)}
-.authcard::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#B88E28,#E8C868,#B88E28)}
+.authcard{position:relative;width:min(100%,440px);overflow:hidden;background:var(--c-bg);color:var(--c-tx);
+  border:1px solid rgba(212,175,55,.4);border-radius:20px;padding:1.5rem clamp(1.2rem,4vw,2rem) 1.3rem;
+  box-shadow:0 24px 50px -26px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.18);
+  transition:height .45s cubic-bezier(.22,.61,.36,1),box-shadow .4s ease,border-color .3s}
+.authcard:focus-within{border-color:rgba(212,175,55,.7)}
 .authcard.shake{animation:authshake .4s}
 @keyframes authshake{20%,60%{translate:-6px 0}40%,80%{translate:6px 0}}
 .emblem{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 1rem;border-radius:50%;background:#0A2214;border:2px solid #D4AF37;box-shadow:0 8px 20px -10px rgba(10,34,20,.7)}
@@ -51,30 +50,112 @@
 .swap a:hover,.swap a:focus-visible{background-size:100% 1px}
 @media(max-width:420px){.row2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.authcard,.authcard form,.authcard input,.authbtn{transition:none!important;animation:none!important}}
-/* split-screen character stage */
-.stage{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:4.5rem 1.5rem 2.6rem;color:#F5F2EB;
-  background:radial-gradient(70% 50% at 50% 30%,rgba(212,175,55,.24),transparent 72%),linear-gradient(165deg,#10351F,#0A2214 72%)}
-.stage::before{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,rgba(212,175,55,.12))}
-.chars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(.1rem,1.2vw,.9rem);width:100%;max-width:560px}
-.ch{flex:1 1 0;min-width:0;animation:chbob 4.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.9s)}
-.ch:nth-child(2){flex-basis:112%}.ch:nth-child(4){flex-basis:104%}
-.ch svg{display:block;width:100%;height:auto;overflow:visible}
-@keyframes chbob{50%{translate:0 -6px}}
-.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite;transition:opacity .2s}
-@keyframes blink{0%,93%,100%{scale:1}96%{scale:1 .1}}
-.pp{transition:transform .12s ease-out}
-.head{transform-box:fill-box;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.34,1.56,.64,1)}
-.lids,.mo{opacity:0}.cheek{opacity:.32}.lids,.mo,.sm,.cheek{transition:opacity .25s}
-.away .head{transform:rotate(-16deg) translateX(-5px)}
-.away .eyes,.away .sm{opacity:0}.away .lids,.away .mo{opacity:1}.away .cheek{opacity:.75}
-.say{margin:1.5rem 0 0;padding:.7rem 1.3rem;border:1px solid rgba(212,175,55,.6);border-radius:999px;background:rgba(10,34,20,.55);font:600 .95rem var(--nav,Manrope),system-ui,sans-serif;text-align:center;transition:color .3s}
-.away .say{color:#E8C868}
-@media(max-width:900px){.lgnpage{grid-template-columns:1fr}.stage{padding:4.5rem 1rem 1.5rem}.chars{max-width:380px}.say{margin-top:.8rem}}
-@media(prefers-reduced-motion:reduce){.ch,.eyes{animation:none}.pp,.head,.lids,.mo,.sm,.cheek{transition:none}}
+/* floor lamp + cord-only reveal */
+.lgnpage{--cw:min(440px,46vw);--gap:clamp(1rem,2.5vw,2.5rem)}
+.lgnpage .lp-stage{position:relative;display:flex;justify-content:center;margin-block:auto;transition:translate .7s cubic-bezier(.22,.61,.36,1)}
+.lgnpage:not(.lit) .lp-stage{translate:calc((var(--cw) + var(--gap)) / 2) 0}
+.lgnpage .lp-lampwrap{height:min(33.75rem,calc(var(--lp-h) - 2rem));min-height:20rem;aspect-ratio:5/8}
+.lgnpage .lp-lamp{display:block;width:100%;height:100%;overflow:visible;-webkit-tap-highlight-color:transparent;user-select:none}
+.lgnpage .lp-metalwork{filter:brightness(.72) saturate(.8);transition:filter .6s}
+.lgnpage.lit .lp-metalwork{filter:none}
+.lgnpage .lp-shade{transform-origin:150px 52px;transition:transform .6s cubic-bezier(.34,1.56,.64,1)}
+.lgnpage.tilt .lp-shade{transform:rotate(-7deg)}
+.lgnpage .lp-glow{opacity:0;pointer-events:none;transition:opacity .7s ease}
+.lgnpage.lit .lp-glow{opacity:1}
+.lgnpage .lp-cone{filter:blur(5px)}
+.lgnpage .lp-cord{cursor:grab;outline:none;touch-action:none}
+.lgnpage .lp-cord:active{cursor:grabbing}
+.lgnpage .lp-hit{fill:transparent;pointer-events:all}
+.lgnpage .lp-ring{fill:none;stroke:#F5F2EB;stroke-width:2;opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center}
+.lgnpage:not(.lit) .lp-ring{animation:lphint 2.4s ease-out infinite}
+.lgnpage .lp-cord:hover .lp-ring{opacity:.5;animation:none}
+.lgnpage .lp-cord:focus-visible .lp-ring{opacity:1;stroke-width:3;animation:none}
+@keyframes lphint{0%{opacity:.8;transform:scale(.6)}70%,100%{opacity:0;transform:scale(1.5)}}
+/* card: fully hidden until the cord is pulled */
+.lgnpage .formside{position:relative;z-index:1;display:grid;justify-items:center;width:100%;margin-block:auto;
+  visibility:hidden;opacity:0;pointer-events:none;translate:24px 0;max-height:0;overflow:hidden;
+  transition:opacity .4s,translate .5s,visibility 0s .5s,max-height 0s .5s}
+.lgnpage.lit .formside{visibility:visible;opacity:1;pointer-events:auto;translate:0 0;max-height:100rem;overflow:visible;
+  transition:opacity .5s .15s,translate .6s .15s cubic-bezier(.22,.61,.36,1)}
+.lgnpage.lit .authcard{box-shadow:0 0 60px -14px rgba(212,175,55,.35),0 24px 50px -26px rgba(0,0,0,.6)}
+/* compact so card + button + footer fit one viewport */
+.emblem{width:56px;height:56px;margin-bottom:.6rem}.emblem img{width:34px}
+.authcard h1{font-size:1.8rem}.authcard .sub{margin-bottom:.8rem;font-size:.9rem}.authcard .note{margin-bottom:.7rem}
+.fld{margin-bottom:.75rem}.authcard input{height:2.75rem}.authbtn{height:2.9rem}.swap{margin-top:.9rem}
+.authcard:has(#rg:not([hidden])) .emblem{display:none} /* register form is tall */
+@media(max-height:820px){.authcard{padding-block:1rem}.emblem{display:none}#rg .sub,#rg .hint{display:none}#rg .fld{margin-bottom:.5rem}#rg .swap{margin-top:.6rem}}
+@media(max-width:860px){
+.lgnpage{--cw:100%;grid-template-columns:minmax(0,1fr);align-content:safe center;gap:.75rem;height:auto}
+.lgnpage:not(.lit) .lp-stage{translate:0 0}
+.lgnpage .lp-stage,.lgnpage .formside{margin-block:0}
+.lgnpage .lp-lampwrap{height:min(30rem,62svh);min-height:0;transition:height .5s}
+.lgnpage.lit .lp-lampwrap{height:15rem}
+.lgnpage .formside{translate:0 16px}
+}
+@media(max-width:860px){.lgnpage{min-height:var(--lp-h)}.emblem{display:grid}}
+@media(prefers-reduced-motion:reduce){.lgnpage *,.lgnpage *::before{transition:none!important;animation:none!important}}
 </style>
 <section class="lgnpage">
-    <aside class="stage" id="stage" aria-hidden="true"><div class="chars" id="chars"></div><p class="say" id="say">Welcome to Bella Vista!</p></aside>
-    <div class="formside">
+    <div class="lp-stage">
+        <div class="lp-lampwrap">
+            <svg class="lp-lamp" viewBox="0 0 300 480">
+              <defs aria-hidden="true">
+                <linearGradient id="lpBrass" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#4F3B0C"/><stop offset=".22" stop-color="#9C7B22"/><stop offset=".4" stop-color="#FBEBAE"/><stop offset=".55" stop-color="#D4AF37"/><stop offset=".82" stop-color="#8A6B1B"/><stop offset="1" stop-color="#5C450F"/></linearGradient>
+                <linearGradient id="lpLinen" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#34463A"/><stop offset=".3" stop-color="#7C8576"/><stop offset=".52" stop-color="#949B8B"/><stop offset=".75" stop-color="#6A7466"/><stop offset="1" stop-color="#2C3F32"/></linearGradient>
+                <linearGradient id="lpWarm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E9D9AC"/><stop offset=".55" stop-color="#F5F2EB"/><stop offset="1" stop-color="#FFE7A3"/></linearGradient>
+                <linearGradient id="lpEdge" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5C450F" stop-opacity=".6"/><stop offset=".28" stop-color="#D4AF37" stop-opacity=".08"/><stop offset=".5" stop-color="#FFF8DC" stop-opacity=".25"/><stop offset=".74" stop-color="#D4AF37" stop-opacity=".08"/><stop offset="1" stop-color="#5C450F" stop-opacity=".65"/></linearGradient>
+                <linearGradient id="lpBeam" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".42"/><stop offset=".55" stop-color="#D4AF37" stop-opacity=".13"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></linearGradient>
+                <radialGradient id="lpHalo"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".38"/><stop offset=".5" stop-color="#D4AF37" stop-opacity=".12"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></radialGradient>
+                <radialGradient id="lpBulb"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFF1BC"/><stop offset=".7" stop-color="#F2C85A" stop-opacity=".75"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></radialGradient>
+                <radialGradient id="lpPool"><stop offset="0" stop-color="#FFE7A3" stop-opacity=".5"/><stop offset=".6" stop-color="#D4AF37" stop-opacity=".16"/><stop offset="1" stop-color="#D4AF37" stop-opacity="0"/></radialGradient>
+                <radialGradient id="lpShadow"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".65" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+              </defs>
+              <g aria-hidden="true">
+                <circle class="lp-glow" cx="150" cy="112" r="150" fill="url(#lpHalo)"/>
+                <ellipse class="lp-glow" cx="150" cy="450" rx="145" ry="24" fill="url(#lpPool)"/>
+                <ellipse cx="150" cy="455" rx="92" ry="12" fill="url(#lpShadow)"/>
+                <g class="lp-metalwork">
+                  <path d="M96 444v5c0 6 24 11 54 11s54-5 54-11v-5z" fill="url(#lpBrass)"/>
+                  <ellipse cx="150" cy="444" rx="54" ry="10" fill="url(#lpBrass)"/>
+                  <ellipse cx="150" cy="442.5" rx="44" ry="7" fill="none" stroke="#FBEBAE" stroke-opacity=".45"/>
+                  <path d="M136 443c0-9 6-13 14-13s14 4 14 13z" fill="url(#lpBrass)"/>
+                  <rect x="146" y="96" width="8" height="338" rx="3" fill="url(#lpBrass)"/>
+                  <rect x="143" y="286" width="14" height="9" rx="3" fill="url(#lpBrass)"/>
+                  <rect x="143" y="424" width="14" height="8" rx="3" fill="url(#lpBrass)"/>
+                </g>
+              </g>
+              <g class="lp-shade">
+                <g aria-hidden="true">
+                  <path class="lp-glow lp-cone" d="M90 140h120l70 308H20z" fill="url(#lpBeam)"/>
+                  <ellipse cx="150" cy="138" rx="68" ry="9" fill="#12281A"/>
+                  <ellipse class="lp-glow" cx="150" cy="138" rx="66" ry="8" fill="#FFE7A3"/>
+                  <path d="M114 54Q150 62 186 54L218 138Q150 156 82 138Z" fill="url(#lpLinen)"/>
+                  <g class="lp-glow"><path d="M114 54Q150 62 186 54L218 138Q150 156 82 138Z" fill="url(#lpWarm)"/><path d="M114 54Q150 62 186 54L218 138Q150 156 82 138Z" fill="url(#lpEdge)"/></g>
+                  <g class="lp-metalwork">
+                    <path d="M114 54Q150 62 186 54" fill="none" stroke="url(#lpBrass)" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M82 138Q150 156 218 138" fill="none" stroke="url(#lpBrass)" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M86 132Q150 149 214 132" fill="none" stroke="#D4AF37" stroke-opacity=".55"/>
+                    <ellipse cx="150" cy="54" rx="36" ry="4.5" fill="#6E5416"/>
+                    <rect x="147" y="41" width="6" height="12" fill="url(#lpBrass)"/>
+                    <circle cx="150" cy="39" r="6" fill="url(#lpBrass)"/>
+                  </g>
+                  <ellipse class="lp-glow" cx="150" cy="147" rx="34" ry="17" fill="url(#lpBulb)"/>
+                </g>
+                <g class="lp-cord" id="cord" role="button" tabindex="0" aria-controls="lpcard" aria-expanded="false" aria-label="Pull the lamp cord to show the sign-in form">
+                  <rect class="lp-hit" x="160" y="150" width="76" height="108" rx="20"/>
+                  <path id="cordline" d="M195 145V212" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 1.5"/>
+                  <g id="cordknob">
+                    <circle class="lp-ring" cx="195" cy="224" r="17"/>
+                    <rect x="192" y="209" width="6" height="7" rx="2" fill="url(#lpBrass)"/>
+                    <path d="M195 214c5 4 8 9 8 13a8 8 0 0 1-16 0c0-4 3-9 8-13z" fill="url(#lpBrass)"/>
+                    <circle cx="192.5" cy="224" r="1.8" fill="#FFF8DC" fill-opacity=".8"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+        </div>
+    </div>
+    <div class="formside" id="lpcard">
     <div class="authcard" id="authcard">
         <div class="emblem"><img src="assets/img/logo.png" alt="" onerror="this.remove()"></div>
         <p id="lerr" class="authalert" role="alert" aria-live="polite"></p>
@@ -172,28 +253,71 @@
   $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); swap(a.dataset.go) }));
   addEventListener('hashchange', () => swap(location.hash === '#register' ? 'register' : 'login'));
   if (location.hash === '#register') swap('register', false);
-  /* ---- resort characters: eyes follow the cursor, look away while a password is shown ---- */
-  const stage = $('#stage'), say = $('#say');
-  const EYE = x => `<g class="eye"><circle cx="${x}" cy="56" r="6.5" fill="#fff"/><circle class="pp" cx="${x}" cy="56" r="3.2" fill="#0A2214"/></g>`;
-  const FACE = '<g class="eyes">' + EYE(46) + EYE(66) + '</g><path class="lids" d="M40 57q6 5 12 0M60 57q6 5 12 0" stroke="#0A2214" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle class="cheek" cx="39" cy="67" r="4.5" fill="#E58B8B"/><circle class="cheek" cx="73" cy="67" r="4.5" fill="#E58B8B"/><path class="sm" d="M49 68q7 7 14 0" stroke="#5A2F22" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse class="mo" cx="56" cy="70" rx="3" ry="2.8" fill="#5A2F22"/>';
-  const B = 'M16 150v-34q0-30 40-30t40 30v34z';
-  const CH = [  /* [skin, body, hair / hat] : Bellhop, Concierge, Resort host, Botanical keeper */
-    ['#F1C9A5', `<path d="${B}" fill="#0A2214"/><path d="M44 88l12 20 12-20" stroke="#D4AF37" stroke-width="3" fill="none"/><circle cx="56" cy="118" r="2.6" fill="#D4AF37"/><circle cx="56" cy="132" r="2.6" fill="#D4AF37"/>`, '<path d="M30 52q1-14 26-14t26 14q-10-9-26-9t-26 9z" fill="#3A2A1E"/><rect x="35" y="18" width="42" height="17" rx="5" fill="#0A2214"/><rect x="35" y="29" width="42" height="4" fill="#D4AF37"/>'],
-    ['#D9A47C', `<path d="${B}" fill="#F5F2EB"/><path d="M44 88l12 22 12-22z" fill="#0A2214"/><path d="M50 88l6 6 6-6z" fill="#D4AF37"/><circle cx="78" cy="108" r="5" fill="#D4AF37"/>`, '<path d="M30 54q-4-28 26-28t26 28q-6-16-26-16t-26 16z" fill="#1E1510"/>'],
-    ['#B67B54', `<path d="${B}" fill="#C9A23A"/><path d="M30 96q26 26 52 0" stroke="#F5F2EB" stroke-width="6" stroke-dasharray="1 8" stroke-linecap="round" fill="none"/>`, '<g fill="#1A110C"><circle cx="38" cy="38" r="9"/><circle cx="56" cy="31" r="11"/><circle cx="74" cy="38" r="9"/><circle cx="45" cy="34" r="8"/><circle cx="67" cy="34" r="8"/></g>'],
-    ['#E8B896', `<path d="${B}" fill="#1F5A3A"/><path d="M38 92h36v58H38z" fill="#F5F2EB"/><path d="M50 120q8-14 22-12-2 15-22 12z" fill="#2B6E47"/>`, '<ellipse cx="56" cy="36" rx="40" ry="8" fill="#E3C36A"/><path d="M34 36q2-20 22-20t22 20z" fill="#E3C36A"/><rect x="34" y="30" width="44" height="5" fill="#0A2214"/>']
-  ];
-  $('#chars').innerHTML = CH.map((c, i) => `<div class="ch" style="--i:${i}"><svg viewBox="0 0 112 150"><ellipse cx="56" cy="147" rx="34" ry="4" fill="#000" opacity=".25"/>${c[1]}<rect x="48" y="78" width="16" height="12" fill="${c[0]}"/><g class="head"><circle cx="30" cy="58" r="4.5" fill="${c[0]}"/><circle cx="82" cy="58" r="4.5" fill="${c[0]}"/><circle cx="56" cy="56" r="26" fill="${c[0]}"/>${FACE}${c[2]}</g></svg></div>`).join('');
-  let mx = innerWidth * .7, my = innerHeight * .4, raf = 0;
-  const track = () => { raf = 0; $$('.eye', stage).forEach(g => {
-    const w = g.firstElementChild.getBoundingClientRect(), dx = mx - (w.left + w.width / 2), dy = my - (w.top + w.height / 2), d = Math.hypot(dx, dy) || 1, r = 2.7 * Math.min(1, d / 180);
-    g.lastElementChild.style.transform = `translate(${dx / d * r}px,${dy / d * r}px)` }) };
-  if (!rm) { addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; raf || (raf = requestAnimationFrame(track)) }, { passive: true }); track() }
-  const sync = () => {
-    const on = $$('.pwt[aria-pressed=true]').some(b => !b.closest('[hidden]'));
-    stage.classList.toggle('away', on); say.textContent = on ? 'Eyes closed. No peeking!' : 'Welcome to Bella Vista!'
+  /* pull-cord lamp: the card exists only while the lamp is lit */
+  const scene = $('.lgnpage'), cord = $('#cord');
+  let lit = false;
+  const paint = () => {
+    scene.classList.toggle('lit', lit);
+    scene.classList.toggle('tilt', $$('.pwt[aria-pressed=true]').some(x => !x.closest('[hidden]')));
+    cord.setAttribute('aria-expanded', lit);
+    cord.setAttribute('aria-label', 'Pull the lamp cord to ' + (lit ? 'hide' : 'show') + ' the sign-in form')
   };
-  new MutationObserver(sync).observe(card, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'hidden'] });
+  /* cord only: drag and release past 18px, tap, or Enter / Space */
+  const PULL = 18, line = $('#cordline'), knob = $('#cordknob');
+  let drag = null, off = 0, vel = 0, raf = 0, lastPointer = -1e4;
+  const draw = y => { off = y; line.setAttribute('d', 'M195 145V' + (212 + y)); knob.setAttribute('transform', 'translate(0 ' + y + ')') };
+  const settle = () => { cancelAnimationFrame(raf); vel = 0; draw(0) };
+  const spring = () => { /* elastic bounce back */
+    cancelAnimationFrame(raf); if (rm) return settle();
+    let t0 = performance.now();
+    const step = t => {
+      let dt = Math.min(Math.max(t - t0, 0), 48) / 1000; t0 = t;
+      while (dt > 0) { const h = Math.min(dt, .008); vel += (-420 * off - 13 * vel) * h; off += vel * h; dt -= h }
+      if (Math.abs(off) < .3 && Math.abs(vel) < 4) return settle();
+      draw(off); raf = requestAnimationFrame(step)
+    };
+    raf = requestAnimationFrame(step)
+  };
+  const toggle = () => { lit = !lit; paint() };
+  const tug = () => { if (!rm) { vel = 0; draw(22); spring() } toggle() }; /* tap / keyboard */
+  cord.addEventListener('pointerdown', e => {
+    if (drag || e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault(); cancelAnimationFrame(raf);
+    drag = { id: e.pointerId, y: e.clientY, dy: 0, far: 0, scale: cord.ownerSVGElement.getScreenCTM().a };
+    cord.setPointerCapture(e.pointerId)
+  });
+  cord.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dy = e.clientY - drag.y; drag.far = Math.max(drag.far, Math.abs(drag.dy));
+    const u = Math.max(0, drag.dy) / drag.scale;
+    draw(Math.min(70, u < 40 ? u : 40 + (u - 40) * .3))
+  });
+  const release = (e, cancelled) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { dy, far } = drag; drag = null; lastPointer = performance.now();
+    if (cancelled) return spring();
+    if (far < 4) return tug();
+    spring(); if (dy >= PULL) toggle()
+  };
+  cord.addEventListener('pointerup', e => release(e, false));
+  cord.addEventListener('pointercancel', e => release(e, true));
+  cord.addEventListener('lostpointercapture', e => release(e, true));
+  cord.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); /* no page scroll while pulling */
+  cord.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); if (!e.repeat) tug()
+  });
+  cord.addEventListener('click', () => { if (!drag && performance.now() - lastPointer > 600) tug() }); /* assistive tech */
+  new MutationObserver(paint).observe(card, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'hidden'] });
+  paint();
+  /* fit header + lamp + footer into one screen (head.php / foot.php heights are measured, not assumed) */
+  const fit = () => {
+    const top = scene.getBoundingClientRect().top + scrollY, foot = document.querySelector('footer');
+    let h = innerHeight - top - (foot ? foot.offsetHeight : 0);
+    if (h < 480) h = innerHeight - top;
+    scene.style.setProperty('--lp-h', h + 'px')
+  };
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
 })();
 </script>
 <?php include 'foot.php'; ?>
