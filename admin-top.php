@@ -103,11 +103,18 @@ $nav = [
 #af-wrap.lit .formside{visibility:visible;opacity:1;pointer-events:auto;translate:0 0;max-height:100rem;overflow:visible;
   transition:opacity .5s .15s,translate .6s .15s cubic-bezier(.22,.61,.36,1)}
 #af-wrap.lit .authcard{box-shadow:0 0 60px -14px rgba(212,175,55,.35),0 24px 50px -26px rgba(0,0,0,.6)}
-/* compact so card + button + footer fit one viewport */
+/* compact so the sign-in card + footer fit one 100dvh screen; scrolls only as a small/short-screen fallback */
+#af-wrap.login{padding:.5rem .75rem;scrollbar-width:thin;scrollbar-color:#D4AF37 rgba(245,242,235,.08)}
 #af-wrap .authcard,#af-wrap .authcard *{box-sizing:border-box}
-#af-wrap .emblem{width:56px;height:56px;margin-bottom:.6rem}#af-wrap .emblem img{width:34px}
-#af-wrap .authcard h2{font-size:1.8rem}#af-wrap .sub{margin-bottom:.8rem;font-size:.9rem}#af-wrap .note{margin-bottom:.7rem}
-#af-wrap .fld{margin-bottom:.75rem}#af-wrap .authcard input{height:2.75rem}#af-wrap .authbtn{height:2.9rem}#af-wrap .swap{margin-top:.9rem}
+#af-wrap .authcard{padding:1rem clamp(1.1rem,3.5vw,1.6rem) .9rem;border-radius:18px}
+#af-wrap .emblem{width:48px;height:48px;margin-bottom:.45rem}#af-wrap .emblem img{width:28px}
+#af-wrap .authcard h2{font-size:1.55rem;margin:0 0 .15rem}#af-wrap .sub{margin-bottom:.55rem;font-size:.86rem}#af-wrap .note{margin-bottom:.5rem;font-size:.74rem}
+#af-wrap .authalert{margin-bottom:.6rem;padding:.5rem .8rem;font-size:.85rem}
+#af-wrap .fld{margin-bottom:.55rem}#af-wrap .lb{margin-bottom:.25rem;font-size:.78rem}
+#af-wrap .authcard input{height:2.5rem;padding:0 .9rem}#af-wrap .pw input{padding-right:2.6rem}#af-wrap .pwt{width:2rem;height:2rem}
+#af-wrap .fe{font-size:.74rem;line-height:1.15}#af-wrap .fe:not(:empty){margin-top:.2rem}
+#af-wrap .authbtn{height:2.6rem;margin-top:.25rem}#af-wrap .swap{margin-top:.6rem;font-size:.88rem}
+@media(max-height:760px){#af-wrap .authcard{padding-block:.75rem .7rem}#af-wrap .emblem{display:none}#af-wrap .authcard h2{font-size:1.4rem}}
 @media(max-width:860px){
 #af-wrap.login{--cw:100%;grid-template-columns:minmax(0,1fr);align-content:safe center;gap:.75rem;height:auto}
 #af-wrap:not(.lit) .lp-stage{translate:0 0}

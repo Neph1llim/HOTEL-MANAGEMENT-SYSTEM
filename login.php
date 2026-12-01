@@ -78,12 +78,19 @@
 .lgnpage.lit .formside{visibility:visible;opacity:1;pointer-events:auto;translate:0 0;max-height:100rem;overflow:visible;
   transition:opacity .5s .15s,translate .6s .15s cubic-bezier(.22,.61,.36,1)}
 .lgnpage.lit .authcard{box-shadow:0 0 60px -14px rgba(212,175,55,.35),0 24px 50px -26px rgba(0,0,0,.6)}
-/* compact so card + button + footer fit one viewport */
-.emblem{width:56px;height:56px;margin-bottom:.6rem}.emblem img{width:34px}
-.authcard h1{font-size:1.8rem}.authcard .sub{margin-bottom:.8rem;font-size:.9rem}.authcard .note{margin-bottom:.7rem}
-.fld{margin-bottom:.75rem}.authcard input{height:2.75rem}.authbtn{height:2.9rem}.swap{margin-top:.9rem}
-.authcard:has(#rg:not([hidden])) .emblem{display:none} /* register form is tall */
-@media(max-height:820px){.authcard{padding-block:1rem}.emblem{display:none}#rg .sub,#rg .hint{display:none}#rg .fld{margin-bottom:.5rem}#rg .swap{margin-top:.6rem}}
+/* compact so the tallest view (Create an account) + footer fit one 100dvh screen; scrolls only as a small/short-screen fallback */
+.lgnpage{padding:.5rem .75rem;scrollbar-width:thin;scrollbar-color:#D4AF37 rgba(245,242,235,.08)}
+.authcard{padding:1rem clamp(1.1rem,3.5vw,1.6rem) .9rem;border-radius:18px}
+.emblem{width:48px;height:48px;margin-bottom:.45rem}.emblem img{width:28px}
+.authcard h1{font-size:1.55rem;margin:0 0 .15rem}.authcard .sub{margin-bottom:.55rem;font-size:.86rem}.authcard .note{margin-bottom:.5rem;font-size:.74rem}
+.authalert{margin-bottom:.6rem;padding:.5rem .8rem;font-size:.85rem}
+.fld{margin-bottom:.55rem}.lb{margin-bottom:.25rem;font-size:.78rem}
+.lb .hint{display:inline;margin:0 0 0 auto;font-size:.72rem;font-weight:500;letter-spacing:0}
+.authcard input{height:2.5rem;padding:0 .9rem}.pw input{padding-right:2.6rem}.pwt{width:2rem;height:2rem}
+.fe{font-size:.74rem;line-height:1.15}.fe:not(:empty){margin-top:.2rem}
+.row2{gap:0 .6rem}.authbtn{height:2.6rem;margin-top:.25rem}.swap{margin-top:.6rem;font-size:.88rem}
+.authcard:has(#rg:not([hidden])) .emblem,#rg .sub{display:none}
+@media(max-height:760px){.authcard{padding-block:.75rem .7rem}.emblem{display:none}.authcard h1{font-size:1.4rem}.fld{margin-bottom:.4rem}.authcard input{height:2.3rem}.authbtn{height:2.4rem}}
 @media(max-width:860px){
 .lgnpage{--cw:100%;grid-template-columns:minmax(0,1fr);align-content:safe center;gap:.75rem;height:auto}
 .lgnpage:not(.lit) .lp-stage{translate:0 0}
@@ -178,16 +185,16 @@
             <p class="note"><b class="req" aria-hidden="true">*</b> <span data-t>Required field</span></p>
             <div class="row2">
                 <label class="fld"><span class="lb"><span>First name</span><b class="req" aria-hidden="true">*</b></span>
-                    <input name="first_name" autocomplete="given-name" maxlength="50" required data-req="Enter your first name"><small class="fe"></small></label>
+                    <input name="first_name" autocomplete="given-name" maxlength="60" required data-req="Enter your first name"><small class="fe"></small></label>
                 <label class="fld"><span class="lb"><span>Last name</span><b class="req" aria-hidden="true">*</b></span>
-                    <input name="last_name" autocomplete="family-name" maxlength="50" required data-req="Enter your last name"><small class="fe"></small></label>
+                    <input name="last_name" autocomplete="family-name" maxlength="60" required data-req="Enter your last name"><small class="fe"></small></label>
             </div>
             <label class="fld"><span class="lb"><span data-t>Email</span><b class="req" aria-hidden="true">*</b></span>
                 <input type="email" name="email" autocomplete="email" required data-req="Enter your email address"><small class="fe"></small></label>
             <label class="fld"><span class="lb"><span data-t>Mobile number</span><b class="req" aria-hidden="true">*</b></span>
-                <input type="tel" name="phone" autocomplete="tel" required data-req="Enter your mobile number"><small class="fe"></small></label>
-            <label class="fld"><span class="lb"><span data-t>Password</span><b class="req" aria-hidden="true">*</b></span>
-                <span class="pw" data-pw><input type="password" name="pass" autocomplete="new-password" data-min="6" required data-req="Create a password"></span><small class="fe"></small><small class="hint">At least 6 characters</small></label>
+                <input type="tel" name="phone" autocomplete="tel" inputmode="numeric" maxlength="11" pattern="\d{11}" placeholder="11-digit mobile number" required data-req="Enter your mobile number"><small class="fe"></small></label>
+            <label class="fld"><span class="lb"><span data-t>Password</span><b class="req" aria-hidden="true">*</b><small class="hint">At least 8 characters</small></span>
+                <span class="pw" data-pw><input type="password" name="pass" autocomplete="new-password" minlength="8" data-min="8" required data-req="Create a password"></span><small class="fe"></small></label>
             <input type="hidden" name="name">
             <button class="authbtn" data-t>Create an account</button>
             <p class="swap"><span>Already have an account?</span> <a href="#" data-go="login">Back to Log in</a></p>
@@ -209,24 +216,33 @@
   });
   /* inline validation */
   const mail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const NAME = /^[\p{L}\p{M}]+(?:[ '\u2019\-][\p{L}\p{M}]+)*$/u, MAX = 60, isNm = i => /_name$/.test(i.name);
+  const tidy = i => { /* trim; collapse inner spaces in names; passwords are never altered */
+    if (i.closest('[data-pw]')) return i.value;
+    const v = i.value.trim(); return isNm(i) ? v.replace(/\s+/g, ' ') : v };
   const check = i => {
-    const pw = !!i.closest('[data-pw]'), v = pw ? i.value : i.value.trim(); let m = '';
+    const v = tidy(i), n = [...v].length; let m = '';
     if (i.required && !v) m = i.dataset.req || 'This field is required';
+    else if (isNm(i) && n > MAX) m = 'Use ' + MAX + ' characters or fewer';
+    else if (isNm(i) && !NAME.test(v)) m = 'Use letters, spaces, apostrophes and hyphens only';
     else if (i.name === 'email' && !mail.test(v)) m = 'Enter a valid email address, like name@example.com';
-    else if (i.name === 'phone' && v.replace(/\D/g, '').length < 7) m = 'Enter a valid mobile number';
-    else if (i.dataset.min && v.length < +i.dataset.min) m = 'Use at least ' + i.dataset.min + ' characters';
+    else if (i.name === 'phone' && !/^\d{11}$/.test(v)) m = 'Enter your 11-digit mobile number';
+    else if (i.dataset.min && n < +i.dataset.min) m = 'Use at least ' + i.dataset.min + ' characters';
     const l = i.closest('label'); l.classList.toggle('bad', !!m); l.classList.toggle('good', !m && !!v);
     i.setAttribute('aria-invalid', !!m); $('.fe', l).textContent = m; return !m
   };
   $$('input[required]').forEach(i => {
-    i.addEventListener('blur', () => { if (i.value) check(i) });
-    i.addEventListener('input', () => { const c = i.closest('label').classList; if (c.contains('bad') || c.contains('good')) check(i) })
+    i.addEventListener('blur', () => { i.value = tidy(i); if (i.value) check(i) });
+    i.addEventListener('input', () => {
+      if (i.name === 'phone') i.value = i.value.replace(/\D/g, '').slice(0, 11); /* digits only, max 11 */
+      const c = i.closest('label').classList; if (c.contains('bad') || c.contains('good')) check(i) })
   });
   const busy = (f, on) => { const b = $('.authbtn', f); b.classList.toggle('busy', on); b.disabled = on; f.setAttribute('aria-busy', on) };
   const shake = () => { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake') };
   /* runs before app.js: validates, and builds the combined "name" that app.js / the API still use */
   document.addEventListener('submit', e => {
     const f = e.target; if (f !== lf && f !== rg) return;
+    $$('input[required]', f).forEach(i => { i.value = tidy(i) }); /* trim before validating / sending */
     if (f === rg) f.elements.name.value = (f.first_name.value.trim() + ' ' + f.last_name.value.trim()).trim();
     const bad = $$('input[required]', f).filter(i => !check(i));
     if (bad.length) { e.preventDefault(); e.stopPropagation(); err.textContent = ''; bad[0].focus(); shake(); return }

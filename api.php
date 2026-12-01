@@ -147,14 +147,23 @@ case 'pay_revert': /* put a verified or rejected payment back to pending so it c
  notify($pdo,$r['guest_id'],"Your payment for reservation {$r['ref']} is back under review. The hotel will verify it shortly.");
  $pdo->commit();j(['ok'=>1]);
 case 'register':
- $pw=$_POST['pass']??'';$fn=P('first_name');$ln=P('last_name');$nm=$fn.' '.$ln;
- if($fn===''||$ln===''||mb_strlen($fn)>50||mb_strlen($ln)>50||!filter_var(P('email'),FILTER_VALIDATE_EMAIL)||strlen(P('phone'))<7||strlen($pw)<6)j(['error'=>'Fill in every field. The password needs at least 6 characters'],422);
+ $pw=$_POST['pass']??'';
+ $nameRe='/^[\p{L}\p{M}]+(?:[ \'\-][\p{L}\p{M}]+)*$/u';
+ $fn=preg_replace('/\s+/u',' ',P('first_name'));$ln=preg_replace('/\s+/u',' ',P('last_name'));
+ $fn=trim((string)$fn);$ln=trim((string)$ln);$nm=$fn.' '.$ln;
+ $ph=preg_replace('/\D+/','',P('mobile_number')!==''?P('mobile_number'):P('phone'));
+ if($fn===''||$ln==='')j(['error'=>'Enter your first and last name'],422);
+ if(mb_strlen($fn)>60||mb_strlen($ln)>60)j(['error'=>'First and last name can be up to 60 characters each'],422);
+ if(!preg_match($nameRe,$fn)||!preg_match($nameRe,$ln))j(['error'=>'Names can only contain letters, spaces, apostrophes and hyphens'],422);
+ if(!filter_var(P('email'),FILTER_VALIDATE_EMAIL))j(['error'=>'That email address is not valid'],422);
+ if(!preg_match('/^\d{11}$/',$ph))j(['error'=>'Mobile number must be exactly 11 digits'],422);
+ if(mb_strlen($pw)<8)j(['error'=>'The password needs at least 8 characters'],422);
  $s=$pdo->prepare('SELECT id,pass FROM guests WHERE email=?');$s->execute([P('email')]);$old=$s->fetch();
  if($old&&$old['pass'])j(['error'=>'That email is already registered'],409);
  if($old){ /* a walk-in guest the hotel already recorded with this email: attach the new login to that record so points carry over */
-  $pdo->prepare('UPDATE guests SET name=?,first_name=?,last_name=?,phone=?,pass=? WHERE id=?')->execute([$nm,$fn,$ln,P('phone'),password_hash($pw,PASSWORD_DEFAULT),$old['id']]);$gid=$old['id'];
+  $pdo->prepare('UPDATE guests SET name=?,first_name=?,last_name=?,phone=?,pass=? WHERE id=?')->execute([$nm,$fn,$ln,$ph,password_hash($pw,PASSWORD_DEFAULT),$old['id']]);$gid=$old['id'];
  }else{
-  $pdo->prepare('INSERT INTO guests(name,first_name,last_name,email,phone,pass) VALUES(?,?,?,?,?,?)')->execute([$nm,$fn,$ln,P('email'),P('phone'),password_hash($pw,PASSWORD_DEFAULT)]);$gid=$pdo->lastInsertId();}
+  $pdo->prepare('INSERT INTO guests(name,first_name,last_name,email,phone,pass) VALUES(?,?,?,?,?,?)')->execute([$nm,$fn,$ln,P('email'),$ph,password_hash($pw,PASSWORD_DEFAULT)]);$gid=$pdo->lastInsertId();}
  session_regenerate_id(true);$_SESSION['gid']=$gid;j(['ok'=>1]);
 case 'glogin':
  $s=$pdo->prepare('SELECT * FROM guests WHERE email=?');$s->execute([P('email')]);$u=$s->fetch();
