@@ -1631,7 +1631,7 @@ body:not(.admbody)>section:last-of-type {
 .pagehead .lead {
     color: var(--mu);
     font-size: 1.1rem;
-    max-width: 60ch
+    max-width: 100%;
 }
 
 @media(max-width:760px) {
@@ -2892,3 +2892,23 @@ footer.foot::before {
 #pfd .pfbox {
     padding-bottom: 1.4rem
 }
+
+/* header: keep every element inside the bar in both languages (Tagalog labels are longer) */
+.top { box-sizing: border-box; min-width: 0 }
+.top .brand { flex: none }
+.top nav { flex: 1 1 auto; min-width: 0; justify-content: center }
+.top.scrolled { max-width: min(1120px, calc(100% - 24px)) }
+@media(min-width:981px) and (max-width:1180px) {
+    .top { gap: .8rem }
+    .top nav { gap: .3rem .9rem }
+    .top nav a { font-size: .85rem }
+    .top .brand span { font-size: 1.05rem; letter-spacing: .1em }
+}
+
+/* header when scrolled: the same compact pill in English and Tagalog */
+.top .brand span { transition: font-size .55s var(--ease) }
+.top.scrolled .brand span { font-size: 1.05rem }
+.top.scrolled nav a { padding: .3rem .1rem }
+.top.scrolled .tools button, .top.scrolled .bell { width: 2.1rem; min-width: 2.1rem; height: 2.1rem; padding: 0 }
+html[lang=tl] .top nav { gap: .3rem 1.1rem }
+@media(max-width:1180px) { html[lang=tl] .top nav { gap: .3rem .8rem } html[lang=tl] .top nav a { font-size: .82rem } }

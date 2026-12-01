@@ -13,7 +13,7 @@ include 'head.php'; ?>
         <button type="button" class="on" data-f="all" data-t>All</button><button type="button" data-f="unread" data-t>Unread</button>
     </div>
     <ul class="ntList" id="ntList" aria-live="polite"></ul>
-    <p class="mu ntNote" id="ntNote" hidden>Showing your 100 most recent notifications.</p>
+    <p class="mu ntNote" id="ntNote" hidden data-t>Showing your 100 most recent notifications.</p>
 </section>
 <style>
     [data-theme=light] body.ntpage { background: #F5F2EB }
@@ -48,21 +48,27 @@ include 'head.php'; ?>
 <script>
 (() => {
   const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = s => typeof t == 'function' ? t(s) : s, tl = () => localStorage.lang == 'tl';
   const api = (a, d = {}) => fetch('api.php', { method: 'POST', body: new URLSearchParams({ a, ...d }) }).then(r => r.json());
-  let notes = [], filter = 'all';
+  let notes = [], filter = 'all', st = 'ok';
   /* icon + label by what the message is about: booking, points, rewards, refunds, alerts */
   const kind = m => /refund/i.test(m) ? ['₱', 'Refund'] : /rejected|cancel|expire/i.test(m) ? ['!', 'Alert'] : /earned|points/i.test(m) ? ['★', 'Points'] : /won|voucher|reward|vip/i.test(m) ? ['✦', 'Reward'] : /verified|approved|received|submitted|completed|thank/i.test(m) ? ['✓', 'Booking'] : ['•', 'Update'];
-  const ago = s => { const d = new Date(String(s).replace(' ', 'T')), m = Math.round((Date.now() - d) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.floor(m / 60) + ' h ago' : d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) };
+  const ago = s => { const d = new Date(String(s).replace(' ', 'T')), m = Math.round((Date.now() - d) / 60000); return m < 1 ? T('just now') : m < 60 ? T(m + ' min ago') : m < 1440 ? T(Math.floor(m / 60) + ' h ago') : d.toLocaleDateString(tl() ? 'fil-PH' : 'en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) };
   const sync = n => { if (window.bvBell) window.bvBell(n) };
 
   function render() {
+    if (st == 'auth') {
+      const u = typeof loginUrl == 'function' ? loginUrl() : 'login.php?next=notifications.php';
+      $('#ntList').innerHTML = `<li class="ntEmpty"><a href="${esc(u)}">${esc(T('Log in or register'))}</a> ${esc(T('to see your notifications.'))}</li>`; return
+    }
+    if (st == 'err') { $('#ntList').innerHTML = `<li class="ntEmpty">${esc(T('Could not load notifications. Please try again.'))}</li>`; return }
     const un = notes.filter(n => !+n.is_read).length, list = filter == 'unread' ? notes.filter(n => !+n.is_read) : notes;
-    $('#ntSub').textContent = notes.length ? (un ? `${un} unread` : 'You’re all caught up.') : '';
+    $('#ntSub').textContent = notes.length ? (un ? T(`${un} unread`) : T('You’re all caught up.')) : '';
     $('#ntAll').disabled = !un; $('#ntNote').hidden = notes.length < 100;
     $('#ntList').innerHTML = list.length ? list.map(n => {
       const [ic, lb] = kind(n.msg), u = !+n.is_read;
-      return `<li class="ntItem${u ? ' unread' : ''}" data-id="${+n.id}"${u ? ' tabindex="0" role="button" aria-label="Unread: mark as read"' : ''}><span class="ntIc" aria-hidden="true">${ic}</span><div class="ntBody"><p>${esc(n.msg)}</p><small><span class="ntTag">${lb}</span> · <time datetime="${esc(n.created_at)}" title="${esc(n.created_at)}">${ago(n.created_at)}</time></small></div>${u ? '<i class="ntDot" title="Unread"></i>' : ''}</li>`
-    }).join('') : `<li class="ntEmpty">${notes.length ? 'No unread notifications.' : 'No notifications yet. Booking updates and rewards will show up here.'}</li>`
+      return `<li class="ntItem${u ? ' unread' : ''}" data-id="${+n.id}"${u ? ` tabindex="0" role="button" aria-label="${esc(T('Unread: mark as read'))}"` : ''}><span class="ntIc" aria-hidden="true">${ic}</span><div class="ntBody"><p>${esc(T(n.msg))}</p><small><span class="ntTag">${esc(T(lb))}</span> · <time datetime="${esc(n.created_at)}" title="${esc(n.created_at)}">${ago(n.created_at)}</time></small></div>${u ? `<i class="ntDot" title="${esc(T('Unread'))}"></i>` : ''}</li>`
+    }).join('') : `<li class="ntEmpty">${esc(T(notes.length ? 'No unread notifications.' : 'No notifications yet. Booking updates and rewards will show up here.'))}</li>`
   }
   async function readOne(id) {
     const r = await api('notes_read', { id }); if (r.error) return;
@@ -79,15 +85,13 @@ include 'head.php'; ?>
   const pick = e => { const li = e.target.closest('.ntItem.unread'); if (li) readOne(+li.dataset.id) };
   $('#ntList').addEventListener('click', pick);
   $('#ntList').addEventListener('keydown', e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); pick(e) } });
+  /* re-render dynamic text after the EN/TL switch (app.js flips the language first) */
+  document.addEventListener('click', e => { if (e.target.closest('#lang')) setTimeout(render, 0) });
 
   api('notes', { limit: 100 }).then(r => {
-    if (r.error) {
-      const u = typeof loginUrl == 'function' ? loginUrl() : 'login.php?next=notifications.php';
-      $('#ntAll').hidden = true; $('#ntTabs').hidden = true;
-      $('#ntList').innerHTML = `<li class="ntEmpty"><a href="${esc(u)}">Log in or register</a> to see your notifications.</li>`; return
-    }
+    if (r.error) { st = 'auth'; $('#ntAll').hidden = true; $('#ntTabs').hidden = true; render(); return }
     notes = r.notes; render()
-  }).catch(() => { $('#ntList').innerHTML = '<li class="ntEmpty">Could not load notifications. Please try again.</li>' });
+  }).catch(() => { st = 'err'; render() });
 })();
 </script>
 <?php include 'foot.php'; ?>
