@@ -1,4 +1,4 @@
-/* ---- admin dashboard (uses $, post, peso, esc from app.js) ---- */
+    /* ---- admin dashboard (uses $, post, peso, esc from app.js) ---- */
 if ($('#dash')) {
     const af = $('#af'), pc = s => s == 'verified' ? 'approved' : s == 'rejected' ? 'cancelled' : s;
     const btn = (k, id, l, s) => `<button class="btn sm ghost" data-${k}="${id}"${s ? ` data-s="${s}"` : ''}>${l}</button>`;
