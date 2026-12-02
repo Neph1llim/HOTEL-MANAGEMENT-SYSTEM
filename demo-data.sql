@@ -100,3 +100,14 @@ INSERT INTO notifications (id, guest_id, msg, is_read, created_at) VALUES
     (7, 4, 'Payment verified. Reservation BVD0006 is approved. The balance of ₱6,750.00 is payable at check-in.', 1, DATE_SUB(NOW(), INTERVAL 5 DAY)),
     (8, 5, 'Reservation BVD0011 received. Please pay the downpayment of ₱1,750.00 and upload your proof of payment within 24 hours, or the room will be released.', 0, DATE_SUB(NOW(), INTERVAL 23 HOUR)),
     (9, 5, 'Payment proof for BVD0009 submitted. The hotel will verify it shortly.', 0, DATE_SUB(NOW(), INTERVAL 20 MINUTE));
+
+-- Change logs (Admin > Reports > Change logs). Dates are relative to the day you import this file.
+INSERT INTO change_logs (admin, area, item, summary, created_at) VALUES
+    ('admin', 'room', 'Room A', 'Rate: ₱3,000 → ₱3,500', DATE_SUB(NOW(), INTERVAL 12 DAY)),
+    ('admin', 'room', 'FR3', 'Name: "FR 3" → "FR3"', DATE_SUB(NOW(), INTERVAL 9 DAY)),
+    ('admin', 'room', 'Event Hall', 'Maximum capacity: 35 → 40', DATE_SUB(NOW(), INTERVAL 7 DAY)),
+    ('admin', 'points', 'Points rate', 'Points rate: 2% → 1% of the stay total', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+    ('admin', 'reward', '50% discount voucher', 'Probability: 25% → 30%', DATE_SUB(NOW(), INTERVAL 4 DAY)),
+    ('admin', 'reward', 'Free Family Room, 2 nights', 'Reward added (probability 2.4%)', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+    ('admin', 'reward_type', 'Free food', 'Renamed "Food voucher" → "Free food"', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+    ('admin', 'room', 'Room B', 'Show on website: off → on', DATE_SUB(NOW(), INTERVAL 1 DAY));

@@ -156,7 +156,7 @@ if ($('#dash')) {
         if ($('#pays')) $('#pays').innerHTML = '<thead><tr><th>Ref</th><th>Guest</th><th>Type</th><th>Payment ref no.</th><th>Amount paid</th><th>Due</th><th>Proof</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + (r.pays.map(p => `<tr><td>${p.ref}</td><td>${esc(p.guest)}<br><small class="mu">${contact(p)}</small></td><td>${payType(p)}${cashTag(p)}</td><td>${esc(p.ref_no)}</td><td>${peso(p.amount)}${shortTag(p)}</td><td>${p.kind == 'down' ? peso(p.downpayment) : '-'}</td><td>${proofCell(p)}</td><td><span class="s ${pc(p.status)}">${p.status}</span></td><td>${p.status == 'pending' ? reviewBtns(p) : acts(btn('rv', p.id, 'Revert to pending'))}</td></tr>`).join('') || `<tr><td colspan="9" class="mu">${SEARCH ? 'No payments match your search' : 'No payments submitted yet'}</td></tr>`) + '</tbody>';
         if ($('#ovpays')) drawOvPays(r.ov.pays);
         if ($('#ovres')) drawOvRes(r.ov.res);
-        drawRes(); drawRooms(); fillWalkSelect(); if (window.loadRw) loadRw();
+        drawRes(); drawRooms(); fillWalkSelect(); if (window.loadRw) loadRw(); if (window.loadLogs) loadLogs();
         if ($('#chmonth')) drawCharts(r.yearly, r.month, r.now_month);
         if ($('#choc')) drawOcc(r.occ);
     };
@@ -427,6 +427,21 @@ if ($('#dash')) {
 
     /* month arrows (Overview) */
     if ($('#mnav')) { $('#mprev').onclick = () => goMonth(shiftM(curM(), -1)); $('#mnext').onclick = () => goMonth(shiftM(curM(), 1)); $('#mnow').onclick = () => goMonth(null) }
+
+    /* change logs (Reports page): who changed what, and when */
+    if ($('#clog')) {
+        const cf = $('#clf'), AREA = { room: 'Room', reward: 'Reward', reward_type: 'Reward type', points: 'Points rate' };
+        const loadLogs = async () => {
+            const r = await post('changelog_get', Object.fromEntries(new FormData(cf))); if (r.error) return;
+            $('#clwrap').hidden = false;
+            $('#clog').innerHTML = '<thead><tr><th>Date changed</th><th>Admin</th><th>Area</th><th>Item</th><th>Summary of changes</th></tr></thead><tbody>' +
+                (r.rows.map(x => `<tr><td class="nw">${esc(x.created_at)}</td><td>${esc(x.admin)}</td><td><span class="tag">${esc(AREA[x.area] || x.area)}</span></td><td>${esc(x.item)}</td><td class="wrapok">${esc(x.summary)}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No changes logged yet</td></tr>') + '</tbody>'
+        };
+        /* same defaults as the printable report: this month; the list below updates as the filters change, the button opens the printable report */
+        cf.from.value = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-01`; cf.to.value = today();
+        ['area', 'from', 'to'].forEach(k => cf[k].addEventListener('change', loadLogs));
+        window.loadLogs = loadLogs
+    }
 
     load(); setInterval(() => { if (!$('#dash').hidden) load() }, 15000);
 }

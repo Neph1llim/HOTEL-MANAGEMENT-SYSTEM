@@ -135,6 +135,21 @@ CREATE TABLE IF NOT EXISTS minigame_claims (
     FOREIGN KEY (guest_id) REFERENCES guests (id)
 );
 
+-- Change logs (Admin > Reports > Change logs): who changed what, and when. One row per changed item.
+-- area = which part of the admin was changed: room (Rooms & Rates), reward (wheel rewards), reward_type, points (points rate).
+-- admin = the admin's username at the time (kept as text so the log survives if the account is renamed or removed).
+-- item = the room / reward / type name; summary = short description of the change, e.g. Rate: ₱3,500 → ₱4,000.
+CREATE TABLE IF NOT EXISTS change_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin VARCHAR(80) NOT NULL,
+    area ENUM ('room', 'reward', 'reward_type', 'points') NOT NULL,
+    item VARCHAR(80) NOT NULL,
+    summary VARCHAR(500) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (created_at),
+    INDEX (area)
+);
+
 -- Default rooms (only added when the rooms table is empty)
 INSERT INTO rooms (name, type, rate, base_cap, max_cap, active)
 SELECT * FROM (

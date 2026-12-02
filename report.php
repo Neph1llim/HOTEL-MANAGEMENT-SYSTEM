@@ -152,7 +152,13 @@ $fmt = fn($d) => date('M j, Y', strtotime($d));
         rel="stylesheet">
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
     <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/style.css?v=<?= (int) @filemtime(__DIR__ . '/assets/style.css') ?>">
+    <style>
+        /* summary boxes: always one row */
+        .rp .rpk { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .6rem }
+        .rp .rpk b { font-size: 1.05rem; overflow-wrap: anywhere }
+        @media(max-width:700px) { .rp .rpk { grid-auto-columns: minmax(8rem, 1fr); overflow-x: auto } }
+    </style>
 </head>
 
 <body class="rpbody">
@@ -178,11 +184,11 @@ $fmt = fn($d) => date('M j, Y', strtotime($d));
 
         <section class="rpk">
             <div><span>Reservations</span><b><?= count($rows) ?></b></div>
-            <div><span>Booked value (approved + completed)</span><b><?= peso($rev) ?></b></div>
-            <div><span>Payments received</span><b><?= peso($collected) ?></b></div>
+            <div><span>Booked value</span><b><?= peso($rev) ?></b></div>
+            <div><span>Total payments</span><b><?= peso($collected) ?></b></div>
             <div><span>Refunded</span><b><?= peso($refunded) ?></b></div>
             <div><span>Net received</span><b><?= peso($collected - $refunded) ?></b></div>
-            <div><span>Balance still to collect</span><b><?= peso($outstanding) ?></b></div>
+            <div><span>Balance to collect</span><b><?= peso($outstanding) ?></b></div>
             <div><span>Refunds pending</span><b><?= peso($refPending) ?></b></div>
         </section>
 

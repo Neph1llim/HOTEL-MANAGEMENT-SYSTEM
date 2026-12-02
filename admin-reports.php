@@ -29,4 +29,18 @@ require __DIR__ . '/admin-top.php';
                     </div>
                 </div>
             </section>
+            <h2>Change logs</h2>
+            <form id="clf" class="panel wform compact" style="--n:3" action="changelog-report.php" method="get"
+                target="_blank"><label>Changed area<select name="area">
+                        <option value="">All areas</option>
+                        <option value="room">Rooms &amp; Rates</option>
+                        <option value="reward">Rewards</option>
+                        <option value="reward_type">Reward types</option>
+                        <option value="points">Points rate</option>
+                    </select></label><label>From<input type="date" name="from" required></label><label>To<input
+                        type="date" name="to" required></label><button class="btn">Open report</button>
+            </form>
+            <div id="clwrap" class="panel tw clscroll" hidden>
+                <table id="clog"></table>
+            </div>
 <?php require __DIR__ . '/admin-bottom.php'; ?>

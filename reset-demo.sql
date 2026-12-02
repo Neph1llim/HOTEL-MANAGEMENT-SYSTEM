@@ -1,5 +1,5 @@
 -- Bella Vista RESET DEMO. One import restores the whole demo: phpMyAdmin > bellavista > Import > this file > Go.
--- WARNING: this DELETES every guest, reservation, payment, voucher, minigame claim and notification, restores the 7 default rooms and rates,
+-- WARNING: this DELETES every guest, reservation, payment, voucher, minigame claim, notification and change log entry, restores the 7 default rooms and rates,
 -- resets the admin login to admin / admin123, and then loads the sample data again. Do not run it on real data.
 -- Demo logins: admin / admin123  |  maria@demo.com, juan@demo.com, carlo@demo.com, ana@demo.com, liza@demo.com / guest123
 -- MINIGAME DEMO (Rewards page > Daily minigames, 1 claim per game per day, max 5 points each):
@@ -22,8 +22,21 @@ CREATE TABLE IF NOT EXISTS minigame_claims (
     FOREIGN KEY (guest_id) REFERENCES guests (id)
 );
 
+-- Change logs table (created here too, so this script works even if it was not created yet)
+CREATE TABLE IF NOT EXISTS change_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    admin VARCHAR(80) NOT NULL,
+    area ENUM ('room', 'reward', 'reward_type', 'points') NOT NULL,
+    item VARCHAR(80) NOT NULL,
+    summary VARCHAR(500) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (created_at),
+    INDEX (area)
+);
+
 -- Clear child tables first so no foreign key blocks the deletes (works with or without FOREIGN_KEY_CHECKS)
 DELETE FROM minigame_claims;
+DELETE FROM change_logs;
 DELETE FROM notifications;
 DELETE FROM payments;
 DELETE FROM reservations;
@@ -38,6 +51,7 @@ ALTER TABLE vouchers AUTO_INCREMENT = 1;
 ALTER TABLE guests AUTO_INCREMENT = 1;
 ALTER TABLE rooms AUTO_INCREMENT = 1;
 ALTER TABLE admins AUTO_INCREMENT = 1;
+ALTER TABLE change_logs AUTO_INCREMENT = 1;
 
 INSERT INTO rooms (id, name, type, rate, base_cap, max_cap, active) VALUES
     (1, 'Room A', 'standard', 3500, 2, 3, 1),
@@ -136,3 +150,14 @@ INSERT INTO notifications (id, guest_id, msg, is_read, created_at) VALUES
     (7, 4, 'Payment verified. Reservation BVD0006 is approved. The balance of ₱6,750.00 is payable at check-in.', 1, DATE_SUB(NOW(), INTERVAL 5 DAY)),
     (8, 5, 'Reservation BVD0011 received. Please pay the downpayment of ₱1,750.00 and upload your proof of payment within 24 hours, or the room will be released.', 0, DATE_SUB(NOW(), INTERVAL 23 HOUR)),
     (9, 5, 'Payment proof for BVD0009 submitted. The hotel will verify it shortly.', 0, DATE_SUB(NOW(), INTERVAL 20 MINUTE));
+
+-- Change logs (Admin > Reports > Change logs). Dates are relative to the day you import this file.
+INSERT INTO change_logs (admin, area, item, summary, created_at) VALUES
+    ('admin', 'room', 'Room A', 'Rate: ₱3,000 → ₱3,500', DATE_SUB(NOW(), INTERVAL 12 DAY)),
+    ('admin', 'room', 'FR3', 'Name: "FR 3" → "FR3"', DATE_SUB(NOW(), INTERVAL 9 DAY)),
+    ('admin', 'room', 'Event Hall', 'Maximum capacity: 35 → 40', DATE_SUB(NOW(), INTERVAL 7 DAY)),
+    ('admin', 'points', 'Points rate', 'Points rate: 2% → 1% of the stay total', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+    ('admin', 'reward', '50% discount voucher', 'Probability: 25% → 30%', DATE_SUB(NOW(), INTERVAL 4 DAY)),
+    ('admin', 'reward', 'Free Family Room, 2 nights', 'Reward added (probability 2.4%)', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+    ('admin', 'reward_type', 'Free food', 'Renamed "Food voucher" → "Free food"', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+    ('admin', 'room', 'Room B', 'Show on website: off → on', DATE_SUB(NOW(), INTERVAL 1 DAY));
