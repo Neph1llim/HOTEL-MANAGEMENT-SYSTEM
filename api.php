@@ -57,6 +57,26 @@ function roomErr($pdo,$id,$d=null,$skip=[]){
  $s=$pdo->prepare("SELECT id FROM rooms WHERE LOWER(name)=LOWER(?) AND deleted=0 AND id NOT IN($ex)");$s->execute([$n]);
  return $s->fetch()?'Another room already has that name':null;
 }
+/* room image upload: roomImgErr() validates the uploaded file (returns an error text or null, sets $ext when a valid file was sent); roomImgSave() stores it and returns its path */
+function roomImgErr(&$ext){
+ $ext=null;$f=$_FILES['image']??null;
+ if(!$f||$f['error']===UPLOAD_ERR_NO_FILE)return null;
+ $bad='Upload a PNG, JPG or WEBP image under 3 MB';
+ if($f['error']!==UPLOAD_ERR_OK||$f['size']>3000000||!is_uploaded_file($f['tmp_name']))return $bad;
+ $e=['image/png'=>'png','image/jpeg'=>'jpg','image/webp'=>'webp'][(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name'])]??null;
+ if(!$e||!@getimagesize($f['tmp_name']))return $bad;
+ $ext=$e;return null;
+}
+function roomImgSave($pdo,$id,$ext){
+ if(!$ext)return null;
+ $dir=__DIR__.'/assets/img/rooms';if(!is_dir($dir)&&!mkdir($dir,0755,true))throw new Exception('Could not create the room images folder');
+ $name="room-$id-".time().".$ext";
+ if(!move_uploaded_file($_FILES['image']['tmp_name'],"$dir/$name"))throw new Exception('Could not save the image');
+ $s=$pdo->prepare('SELECT image FROM rooms WHERE id=?');$s->execute([$id]);$old=(string)$s->fetchColumn();
+ $pdo->prepare('UPDATE rooms SET image=? WHERE id=?')->execute(["assets/img/rooms/$name",$id]);
+ if(strpos($old,'assets/img/rooms/')===0&&is_file(__DIR__.'/'.$old))@unlink(__DIR__.'/'.$old);
+ return "assets/img/rooms/$name";
+}
 try{switch($a){
 case 'search':
  $g=guest($pdo);$out=[];
@@ -369,8 +389,16 @@ case 'room_add':
  adm();
  if(!in_array(P('type'),['standard','family','hall']))j(['error'=>'Choose a room type'],422);
  if($e=roomErr($pdo,0))j(['error'=>$e],422);
+ if($e=roomImgErr($ext))j(['error'=>$e],422);
  $pdo->prepare('INSERT INTO rooms(name,type,rate,base_cap,max_cap,active) VALUES(?,?,?,?,?,1)')->execute([P('name'),P('type'),(int)P('rate'),(int)P('base_cap'),(int)P('max_cap')]);
+ roomImgSave($pdo,(int)$pdo->lastInsertId(),$ext);
  j(['ok'=>1]);
+case 'room_image': /* attach or replace the image of an existing room */
+ adm();
+ $r=$pdo->prepare('SELECT id FROM rooms WHERE id=? AND deleted=0');$r->execute([P('id')]);if(!$r->fetch())j(['error'=>'Room not found'],404);
+ if($e=roomImgErr($ext))j(['error'=>$e],422);
+ if(!$ext)j(['error'=>'Choose an image to upload'],422);
+ j(['ok'=>1,'image'=>roomImgSave($pdo,(int)P('id'),$ext)]);
 case 'rooms_save': /* "Save All Changes": every edited row of the Rooms & Rates table in one go. All rows are valid or nothing is saved. */
  adm();
  $rows=json_decode($_POST['rows']??'[]',true);

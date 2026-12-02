@@ -20,7 +20,7 @@ include 'head.php';
 #sum .vmsg.ok{margin:.8rem 0 0;padding:.6rem .8rem;border-left:4px solid var(--bv-green,#0A2214);border-radius:8px;background:rgba(10,34,20,.07);color:#0A2214;font-size:.88rem;line-height:1.4}
 </style>
 <?php
-$rooms = $pdo->query('SELECT id,name,type,rate,base_cap,max_cap FROM rooms WHERE active=1 ORDER BY id')->fetchAll(); ?>
+$rooms = $pdo->query('SELECT id,name,type,rate,base_cap,max_cap,image FROM rooms WHERE active=1 ORDER BY id')->fetchAll(); ?>
 <section class="flowhero">
     <div class="wrap">
         <p class="steps"><b data-t>1 Reservation</b><span>›</span><span data-t>2 Payment</span></p>

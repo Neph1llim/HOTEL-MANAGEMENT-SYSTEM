@@ -2,7 +2,7 @@
 if ($('#dash')) {
     const af = $('#af'), pc = s => s == 'verified' ? 'approved' : s == 'rejected' ? 'cancelled' : s;
     const btn = (k, id, l, s) => `<button class="btn sm ghost" data-${k}="${id}"${s ? ` data-s="${s}"` : ''}>${l}</button>`;
-    let RES = [], ROOMS = [], roomsDirty = false;
+    let RES = [], ROOMS = [], roomsDirty = false, PIMG = {};   /* PIMG: room id -> newly chosen image File, uploaded on Save All Changes */
     const pad = n => String(n).padStart(2, '0');
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` };
     const addDays = (s, n) => { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` };
@@ -124,7 +124,8 @@ if ($('#dash')) {
     /* rooms: edit any rows, then ONE "Save All Changes" saves every modified row at once */
     const rv = (tr, n) => tr.querySelector(`[name=${n}]`);
     const readRoom = tr => ({ id: +tr.dataset.room, name: rv(tr, 'name').value.trim(), rate: rv(tr, 'rate').value, base_cap: rv(tr, 'base_cap').value, max_cap: rv(tr, 'max_cap').value, active: rv(tr, 'active').checked ? 1 : 0 });
-    const roomChanged = d => { const m = ROOMS.find(x => x.id == d.id); return !!m && (d.name != m.name || +d.rate != +m.rate || +d.base_cap != +m.base_cap || +d.max_cap != +m.max_cap || d.active != (+m.active ? 1 : 0)) };
+    const fieldChanged = d => { const m = ROOMS.find(x => x.id == d.id); return !!m && (d.name != m.name || +d.rate != +m.rate || +d.base_cap != +m.base_cap || +d.max_cap != +m.max_cap || d.active != (+m.active ? 1 : 0)) };
+    const roomChanged = d => fieldChanged(d) || !!PIMG[d.id];
     const syncRooms = () => {
         if (!$('#rooms')) return; let n = 0;
         $$('#rooms tbody tr[data-room]').forEach(tr => { const c = roomChanged(readRoom(tr)); tr.classList.toggle('dirty', c); if (c) n++ });
@@ -132,8 +133,8 @@ if ($('#dash')) {
     };
     const drawRooms = () => {
         if (roomsDirty || !$('#rooms')) return;
-        $('#rooms').innerHTML = '<thead><tr><th>Name</th><th>Type</th><th>Today</th><th>Upcoming</th><th>Rate (₱/night)</th><th>Standard Capacity</th><th>Maximum Capacity</th><th>Show on Website</th><th></th></tr></thead><tbody>' +
-            ROOMS.map(m => `<tr data-room="${m.id}"><td><input class="in" name="name" value="${esc(m.name)}" maxlength="30"></td><td class="cap">${m.type}</td><td><span class="s ${m.occ > 0 ? 'cancelled' : 'approved'}">${m.occ > 0 ? 'Occupied' : 'Available'}</span></td><td>${m.upcoming}</td><td><input class="in num" type="number" name="rate" min="1" value="${m.rate}"></td><td><input class="in num" type="number" name="base_cap" min="1" value="${m.base_cap}"></td><td><input class="in num" type="number" name="max_cap" min="1" value="${m.max_cap}"></td><td><input type="checkbox" name="active" ${+m.active ? 'checked' : ''} aria-label="Show on Website"></td><td>${acts(`<button class="btn sm ghost danger" type="button" data-del="${m.id}">Delete Room</button>`)}</td></tr>`).join('') + '</tbody>';
+        $('#rooms').innerHTML = '<thead><tr><th>Name</th><th>Image</th><th>Type</th><th>Today</th><th>Upcoming</th><th>Rate (₱/night)</th><th>Standard Capacity</th><th>Maximum Capacity</th><th>Show on Website</th><th></th></tr></thead><tbody>' +
+            ROOMS.map(m => `<tr data-room="${m.id}"><td><input class="in" name="name" value="${esc(m.name)}" maxlength="30"></td><td style="white-space:nowrap"><div style="display:flex;align-items:center;gap:.5rem;flex-wrap:nowrap"><img class="rthumb" src="${esc(roomImagePath(m.name, m.type, m.image))}" alt="" width="44" height="32" style="flex:none;object-fit:cover;border-radius:6px" onerror="this.style.visibility='hidden'">${m.occ > 0 ? '<span class="btn sm ghost" style="margin:0;opacity:.5;cursor:not-allowed" title="Occupied today. The image can be changed when the room is vacant.">Locked</span>' : '<label class="btn sm ghost" style="margin:0;cursor:pointer" title="Attach or replace the room image"><span>Attach</span><input type="file" name="image" accept="image/png,image/jpeg,image/webp" aria-label="Room image" hidden></label>'}</div></td><td class="cap">${m.type}</td><td><span class="s ${m.occ > 0 ? 'cancelled' : 'approved'}">${m.occ > 0 ? 'Occupied' : 'Available'}</span></td><td>${m.upcoming}</td><td><input class="in num" type="number" name="rate" min="1" value="${m.rate}"></td><td><input class="in num" type="number" name="base_cap" min="1" value="${m.base_cap}"></td><td><input class="in num" type="number" name="max_cap" min="1" value="${m.max_cap}"></td><td><input type="checkbox" name="active" ${+m.active ? 'checked' : ''} aria-label="Show on Website"></td><td>${acts(`<button class="btn sm ghost danger" type="button" data-del="${m.id}">Delete Room</button>`)}</td></tr>`).join('') + '</tbody>';
         syncRooms()
     };
     const fillWalkSelect = () => {
@@ -205,21 +206,35 @@ if ($('#dash')) {
 
     /* rooms and rates */
     if ($('#rooms')) {
-        $('#rooms').addEventListener('input', syncRooms); $('#rooms').addEventListener('change', syncRooms);
+        $('#rooms').addEventListener('input', syncRooms);
+        $('#rooms').addEventListener('change', e => {
+            const i = e.target; if (i.name != 'image') return;
+            const tr = i.closest('tr'), id = +tr.dataset.room, f = i.files[0], th = tr.querySelector('.rthumb'), sp = i.closest('label').querySelector('span');
+            if (!f) { delete PIMG[id]; sp.textContent = 'Attach'; return }
+            if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 3000000) { i.value = ''; delete PIMG[id]; sp.textContent = 'Attach'; $('#rmsg').textContent = 'Upload a PNG, JPG or WEBP image under 3 MB'; return }
+            $('#rmsg').textContent = ''; PIMG[id] = f; sp.textContent = 'Selected'; th.src = URL.createObjectURL(f); th.style.visibility = 'visible'
+        });
+        $('#rooms').addEventListener('change', syncRooms);
         $('#rsave').onclick = async () => {
             const rows = $$('#rooms tbody tr[data-room]').map(readRoom).filter(roomChanged); if (!rows.length) return;
             const off = rows.filter(d => { const m = ROOMS.find(x => x.id == d.id); return !d.active && +m.active && +m.upcoming > 0 });
             if (off.length && !confirm(`${off.length} room(s) being switched off have upcoming bookings. They stay valid, but new guests will not be able to book those rooms. Save anyway?`)) return;
-            $('#rsave').disabled = true; const r = await post('rooms_save', { rows: JSON.stringify(rows) });
-            $('#rmsg').textContent = r.error || ''; if (r.error) { syncRooms(); return }
-            roomsDirty = false; await load(); $('#rstate').textContent = `All changes saved (${r.n} room${r.n > 1 ? 's' : ''})`
+            $('#rsave').disabled = true;
+            const fr = rows.filter(fieldChanged), n = new Set([...fr.map(d => d.id), ...Object.keys(PIMG).map(Number)]).size;
+            if (fr.length) { const r = await post('rooms_save', { rows: JSON.stringify(fr) }); $('#rmsg').textContent = r.error || ''; if (r.error) { syncRooms(); return } }
+            for (const id of Object.keys(PIMG)) {
+                const u = await post('room_image', { id, image: PIMG[id] });
+                if (u.error) { $('#rmsg').textContent = u.error; syncRooms(); return }
+                delete PIMG[id]
+            }
+            roomsDirty = false; await load(); $('#rstate').textContent = `All changes saved (${n} room${n > 1 ? 's' : ''})`
         };
         $('#rooms').onclick = async e => {
             const b = e.target.closest('[data-del]'); if (!b) return; const tr = b.closest('tr'), name = rv(tr, 'name').value.trim() || 'this room';
             if (!confirm(`Delete ${name}? Guests will no longer be able to book it. Past bookings and reports keep its name.`)) return;
             b.disabled = true; const r = await post('room_delete', { id: b.dataset.del }); $('#rmsg').textContent = r.error || '';
             if (r.error) { b.disabled = false; return }
-            ROOMS = ROOMS.filter(m => m.id != b.dataset.del); tr.remove(); syncRooms(); load()
+            delete PIMG[b.dataset.del]; ROOMS = ROOMS.filter(m => m.id != b.dataset.del); tr.remove(); syncRooms(); load()
         }
     }
     if ($('#raf')) $('#raf').onsubmit = async e => {

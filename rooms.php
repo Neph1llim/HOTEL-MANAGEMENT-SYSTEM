@@ -55,7 +55,8 @@ $renderRoom = static function (array $room) use ($info, $imageFiles): void {
     $type = (string) $room['type'];
     $imageKey = strtolower(trim($name));
     $image = $imageFiles[$imageKey] ?? '';
-    $imagePath = $image !== '' ? 'assets/img/' . $image : '';
+    $custom = trim((string) ($room['image'] ?? ''));
+    $imagePath = $custom !== '' ? $custom : ($image !== '' ? 'assets/img/' . $image : '');
     $details = $info[$type] ?? ['', ''];
     ?>
     <article class="card room-card<?= $type === 'hall' ? ' room-card--hall' : '' ?>">

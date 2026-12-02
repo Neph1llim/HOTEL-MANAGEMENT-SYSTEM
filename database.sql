@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS rooms (
     base_cap INT,
     max_cap INT,
     active TINYINT DEFAULT 1,
-    deleted TINYINT DEFAULT 0
+    deleted TINYINT DEFAULT 0,
+    image VARCHAR(255) NULL
 );
 
 CREATE TABLE IF NOT EXISTS guests (
@@ -197,3 +198,8 @@ ALTER TABLE vouchers ADD COLUMN IF NOT EXISTS expires_at DATETIME NULL AFTER cre
 INSERT IGNORE INTO settings (k, v) VALUES ('voucher_days', '30');
 -- Vouchers issued before this change get a full window starting today
 UPDATE vouchers SET expires_at = TIMESTAMP(CURDATE() + INTERVAL 30 DAY, '23:59:59') WHERE expires_at IS NULL;
+
+-- Room images (Admin > Rooms & Rates > Image). image = path of the uploaded file, e.g. assets/img/rooms/room-1-1764636000.jpg.
+-- NULL = no upload yet, so the site shows the default image mapped to the room name (room-a.png, fr1.png, event-hall.png, ...).
+-- This line also upgrades a database that was installed before room images existed. The folder assets/img/rooms/ must exist and be writable.
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS image VARCHAR(255) NULL AFTER deleted;

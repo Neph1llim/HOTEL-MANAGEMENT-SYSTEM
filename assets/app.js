@@ -651,14 +651,18 @@ const roomImageFile = (name) => {
     "room a": "room-a.png",
     "room b": "room-bbb.png",
     "room c": "room-a.png",
+    "room d": "room-a.png",
     fr1: "fr1.png",
     fr2: "fr2-copy.png",
     fr3: "fr3.png",
+    fr4: "fr4.png",
     "event hall": "event-hall.png",
+    "event hall2": "event-hall.png",
   };
   return images[key] || "";
 };
-const roomImagePath = (room, type = "") => {
+const roomImagePath = (room, type = "", img = "") => {
+  if (img && /^assets\/img\/[\w\-./]+$/.test(img)) return img; /* admin-uploaded image wins */
   const file =
     roomImageFile(room) ||
     (String(type).toLowerCase() === "hall" ? "event-hall.png" : "room-a.png");
@@ -762,7 +766,7 @@ if (bf) {
           .map((q) => {
             const ok = !q.error,
               n = esc(q.room.name),
-              img = roomImagePath(q.room.name, q.room.type);
+              img = roomImagePath(q.room.name, q.room.type, q.room.image);
             return (
               `<article class="card"><div class="rimg"><span>${n}</span><img src="${img}" alt="${n}" loading="lazy" onerror="this.remove()"></div><h3>${n}</h3>` +
               (ok
@@ -1016,7 +1020,7 @@ if (mr) {
       code = mr.voucher.value.trim(),
       im = $("#sumimg");
     im.hidden = false;
-    im.innerHTML = `<span>${esc(r.name)}</span><img src="${roomImagePath(r.name, r.type)}" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()">`;
+    im.innerHTML = `<span>${esc(r.name)}</span><img src="${roomImagePath(r.name, r.type, r.image)}" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()">`;
     ok = false;
     why = "";
     $("#smsg").textContent = "";

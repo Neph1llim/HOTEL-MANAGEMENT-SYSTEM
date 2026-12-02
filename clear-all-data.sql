@@ -28,6 +28,11 @@ CREATE TABLE IF NOT EXISTS change_logs (
     INDEX (area)
 );
 
+-- Room image column (added here too, so this script works on a database installed before room images existed).
+-- The rooms below are restored with image = NULL, so they show the default images again.
+-- Uploaded files in assets/img/rooms/ are NOT deleted by SQL: remove them from the folder by hand if you want.
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS image VARCHAR(255) NULL AFTER deleted;
+
 -- Clear child tables first so no foreign key blocks the deletes (works with or without FOREIGN_KEY_CHECKS)
 DELETE FROM minigame_claims;
 DELETE FROM change_logs;
