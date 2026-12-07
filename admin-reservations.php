@@ -41,6 +41,7 @@ require __DIR__ . '/admin-top.php';
             <div class="panel tw scroll-box" id="res-scroll">
                 <table id="res"></table>
             </div>
+            <nav class="pager" id="res-pager" aria-label="Reservations pages" hidden></nav>
             <script>
                 /* Jump back to the top of the list when search or status filter changes */
                 (function(){

@@ -2,7 +2,7 @@
 if ($('#dash')) {
     const af = $('#af'), pc = s => s == 'verified' ? 'approved' : s == 'rejected' ? 'cancelled' : s;
     const btn = (k, id, l, s) => `<button class="btn sm ghost" data-${k}="${id}"${s ? ` data-s="${s}"` : ''}>${l}</button>`;
-    let RES = [], ROOMS = [], roomsDirty = false, PIMG = {};   /* PIMG: room id -> newly chosen image File, uploaded on Save All Changes */
+    let RES = [], ROOMS = [], PAYS = {}, roomsDirty = false, PIMG = {};   /* PIMG: room id -> newly chosen image File, uploaded on Save All Changes */
     const pad = n => String(n).padStart(2, '0');
     const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` };
     const addDays = (s, n) => { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` };
@@ -12,6 +12,7 @@ if ($('#dash')) {
     const MS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     let ovSel = null, NOWM = today().slice(0, 7), MAXM = null, seq = 0;
     let SEARCH = ''; /* text in the Payments / Reservations search box, sent to the server so it searches ALL records */
+    let PSTATUS = ''; /* Payments page "Show" filter (pending / verified / rejected, '' = All), also filtered on the server */
     if ($('#mnav') && /^\d{4}-(0[1-9]|1[0-2])$/.test(location.hash.slice(1))) ovSel = location.hash.slice(1);
     const shiftM = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}` };
     const monthName = m => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).toLocaleDateString('en-PH', { month: 'long', year: 'numeric' });
@@ -64,11 +65,46 @@ if ($('#dash')) {
         if (x.status == 'cancelled' && x.refund_status == 'pending') h += btn('rf', x.id, 'Refund');
         return acts(h)
     };
+    /* ---- pagination for Reservations / Payments: 15 per page, newest first ---- */
+    const PER = 15, PG = { res: 1, pays: 1 }; let PROWS = [];
+    const byNew = (a, b) => b.id - a.id;
+    const pagesOf = n => Math.max(1, Math.ceil(n / PER));
+    const pageSlice = (key, rows) => { PG[key] = Math.min(Math.max(1, PG[key]), pagesOf(rows.length)); return rows.slice((PG[key] - 1) * PER, PG[key] * PER) };
+    const drawPager = (key, total) => {
+        const el = $('#' + key + '-pager'); if (!el) return;
+        const pages = pagesOf(total), cur = PG[key], sig = cur + '/' + pages + '/' + total;
+        el.hidden = !total; if (el.dataset.sig === sig) return; /* unchanged: leave it alone so a page number being typed survives the 15s refresh */
+        el.dataset.sig = sig; el.dataset.pages = pages;
+        const b = (n, t, off, lbl) => `<button type="button" class="pgb" data-pg="${n}" aria-label="${lbl}"${off ? ' disabled' : ''}>${t}</button>`;
+        let h = `<span class="pgn">${(cur - 1) * PER + 1}-${Math.min(cur * PER, total)} of ${total}</span><div class="pgc">` + b(1, '&lt;&lt;', cur == 1, 'First page');
+        for (let n = Math.max(1, cur - 2); n < cur; n++) h += b(n, n, false, 'Page ' + n);
+        h += `<input type="number" class="pgi" min="1" max="${pages}" step="1" value="${cur}" aria-label="Page number, ${pages} in total" title="Type a page number and press Enter (1-${pages})">`;
+        for (let n = cur + 1; n <= Math.min(pages, cur + 2); n++) h += b(n, n, false, 'Page ' + n);
+        el.innerHTML = h + b(pages, '&gt;&gt;', cur == pages, 'Last page') + '</div>'
+    };
+    const wirePager = (key, redraw) => {
+        const el = $('#' + key + '-pager'); if (!el) return;
+        const go = v => {
+            let n = Math.round(+v); if (!isFinite(n) || v === '') n = PG[key]; /* empty / junk: stay put */
+            PG[key] = Math.min(Math.max(1, n), +el.dataset.pages || 1); /* out of range clamps to 1 or the last page */
+            el.dataset.sig = ''; redraw(); const bx = $('#' + key + '-scroll'); if (bx) bx.scrollTop = 0
+        };
+        el.addEventListener('click', e => { const b = e.target.closest('[data-pg]'); if (b && !b.disabled) go(b.dataset.pg) });
+        el.addEventListener('change', e => { if (e.target.classList.contains('pgi')) go(e.target.value) });
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('pgi')) { e.preventDefault(); go(e.target.value) } })
+    };
+    const drawPays = () => {
+        if (!$('#pays')) return;
+        const all = PROWS.slice().sort(byNew), rows = pageSlice('pays', all);
+        $('#pays').innerHTML = '<thead><tr><th>Ref</th><th>Guest</th><th>Type</th><th>Payment ref no.</th><th>Amount paid</th><th>Due</th><th>Proof</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + (rows.map(p => `<tr><td>${p.ref}</td><td>${esc(p.guest)}<br><small class="mu">${contact(p)}</small></td><td>${payType(p)}${cashTag(p)}</td><td>${esc(p.ref_no)}</td><td>${peso(p.amount)}${shortTag(p)}</td><td>${p.kind == 'down' ? peso(p.downpayment) : '-'}</td><td>${proofCell(p)}</td><td><span class="s ${pc(p.status)}">${p.status}</span></td><td>${p.status == 'pending' ? reviewBtns(p) : acts(btn('rv', p.id, 'Revert to pending'))}</td></tr>`).join('') || `<tr><td colspan="9" class="mu">${SEARCH || PSTATUS ? 'No payments match your search or filter' : 'No payments submitted yet'}</td></tr>`) + '</tbody>';
+        drawPager('pays', all.length)
+    };
     const drawRes = () => {
         if (!$('#res')) return;
-        const f = $('#rfilter').value, rows = RES.filter(x => !f || x.status == f);
+        const f = $('#rfilter').value, all = RES.filter(x => !f || x.status == f).sort(byNew), rows = pageSlice('res', all);
         $('#res').innerHTML = '<thead><tr><th>Reference No.</th><th>Reserved by</th><th>Room</th><th>Stay</th><th>Pax</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Refund</th><th>Actions</th></tr></thead><tbody>' +
-            (rows.map(x => `<tr><td>${x.ref}${x.source == 'walkin' ? ' <span class="tag">walk-in</span>' : ''}</td><td>${esc(x.guest)}<br><small class="mu">${contact(x)}</small></td><td>${esc(x.room)}</td><td class="wrapok">${stay(x)}</td><td>${x.pax}</td><td>${peso(x.total)}</td><td>${peso(x.paid)}</td><td>${balCell(x)}</td><td><span class="s ${x.status}">${x.status}</span>${x.cancel_reason == 'expired' ? '<br><small class="mu">expired, no payment</small>' : ''}</td><td class="wrapok">${refundCell(x)}</td><td>${actions(x)}</td></tr>`).join('') || `<tr><td colspan="11" class="mu">${SEARCH ? 'No reservations match your search' : 'No reservations to show'}</td></tr>`) + '</tbody>'
+            (rows.map(x => `<tr><td>${x.ref}${x.source == 'walkin' ? ' <span class="tag">walk-in</span>' : ''}</td><td>${esc(x.guest)}<br><small class="mu">${contact(x)}</small></td><td>${esc(x.room)}</td><td class="wrapok">${stay(x)}</td><td>${x.pax}</td><td>${peso(x.total)}</td><td>${peso(x.paid)}</td><td>${balCell(x)}</td><td><span class="s ${x.status}">${x.status}</span>${x.cancel_reason == 'expired' ? '<br><small class="mu">expired, no payment</small>' : ''}</td><td class="wrapok">${refundCell(x)}</td><td>${actions(x)}</td></tr>`).join('') || `<tr><td colspan="11" class="mu">${SEARCH ? 'No reservations match your search' : 'No reservations to show'}</td></tr>`) + '</tbody>';
+        drawPager('res', all.length)
     };
 
     /* Overview: only items that still need action this month */
@@ -144,29 +180,63 @@ if ($('#dash')) {
     };
 
     const load = async () => {
-        const my = ++seq, d = {}; if (ovSel) d.month = ovSel; if (SEARCH) d.q = SEARCH; const r = await post('dash', d);
+        const my = ++seq, d = {}; if (ovSel) d.month = ovSel; if (SEARCH) d.q = SEARCH; if (PSTATUS) d.ps = PSTATUS; const r = await post('dash', d);
         if (my != seq) return; /* a newer request (month change, poll) is already on its way */
         if (r.error) { $('#af-wrap').hidden = false; $('#dash').hidden = true; return }
+        if (r.role === 'superadmin') { location.replace('admin-super.php'); return }   /* super admins use admin-super.php only */
         $('#af-wrap').hidden = true; $('#dash').hidden = false; const s = r.stats; RES = r.res; ROOMS = r.rooms;
         const occ = r.rooms.filter(m => m.occ > 0).length;
         NOWM = r.now_month; MAXM = r.max_month;
+        PAYS = {}; (r.pays || []).concat((r.ov && r.ov.pays) || []).forEach(p => PAYS[p.id] = p);   /* payment lookup for the confirm popup */
         if (ovSel && (ovSel == NOWM || ovSel > MAXM)) { ovSel = ovSel == NOWM ? null : MAXM; history.replaceState(null, '', ovSel ? '#' + ovSel : location.pathname) }
         if ($('#mnav')) { const m = curM(); $('#mlabel').textContent = monthName(m); $('#mnext').disabled = m >= MAXM; $('#mnow').hidden = ovSel === null }
         else if ($('#today')) $('#today').textContent = new Date().toLocaleDateString('en-PH', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
         if ($('#stats')) $('#stats').innerHTML = [['Revenue received', peso(s.revenue), 'hi', 'admin-reports.php'], ['Payments to verify', s.pays_pending || 0, '', 'admin-payments.php'], ['Pending reservations', s.pending || 0, '', 'admin-reservations.php#pending'], ['Occupied today', ovSel === null ? occ + ' of ' + r.rooms.filter(m => +m.active).length : '-', '', 'admin-rooms.php'], ['Balance to collect', peso(s.balance_due), '', 'admin-reservations.php'], ['Refunds pending', +s.refunds_n || 0, '', 'admin-reservations.php#cancelled'], ['Approved', s.approved || 0, '', 'admin-reservations.php#approved'], ['Completed', s.completed || 0, '', 'admin-reservations.php#completed'], ['Cancelled', s.cancelled || 0, '', 'admin-reservations.php#cancelled'], ['Total bookings', s.bookings || 0, '', 'admin-reservations.php']].map(x => `<a class="kpi ${x[2]}" href="${x[3]}"><span>${x[0]}</span><b>${x[1]}</b></a>`).join('');
-        if ($('#pays')) $('#pays').innerHTML = '<thead><tr><th>Ref</th><th>Guest</th><th>Type</th><th>Payment ref no.</th><th>Amount paid</th><th>Due</th><th>Proof</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + (r.pays.map(p => `<tr><td>${p.ref}</td><td>${esc(p.guest)}<br><small class="mu">${contact(p)}</small></td><td>${payType(p)}${cashTag(p)}</td><td>${esc(p.ref_no)}</td><td>${peso(p.amount)}${shortTag(p)}</td><td>${p.kind == 'down' ? peso(p.downpayment) : '-'}</td><td>${proofCell(p)}</td><td><span class="s ${pc(p.status)}">${p.status}</span></td><td>${p.status == 'pending' ? reviewBtns(p) : acts(btn('rv', p.id, 'Revert to pending'))}</td></tr>`).join('') || `<tr><td colspan="9" class="mu">${SEARCH ? 'No payments match your search' : 'No payments submitted yet'}</td></tr>`) + '</tbody>';
+        PROWS = r.pays; drawPays();
         if ($('#ovpays')) drawOvPays(r.ov.pays);
         if ($('#ovres')) drawOvRes(r.ov.res);
         drawRes(); drawRooms(); fillWalkSelect(); if (window.loadRw) loadRw(); if (window.loadLogs) loadLogs();
         if ($('#chmonth')) drawCharts(r.yearly, r.month, r.now_month);
         if ($('#choc')) drawOcc(r.occ);
+        if (window.loadSuper) loadSuper();
     };
 
-    af.onsubmit = async e => { e.preventDefault(); const r = await post('login', Object.fromEntries(new FormData(af))); $('#aerr').textContent = r.error || ''; if (!r.error) load() };
+    af.onsubmit = async e => { e.preventDefault(); const r = await post('login', Object.fromEntries(new FormData(af))); $('#aerr').textContent = r.error || ''; if (!r.error) { if (r.role === 'superadmin') location.replace('admin-super.php'); else load() } };
     $('#logout').onclick = async () => { await post('logout'); load() };
     if ($('#rfilter')) {
         const h = location.hash.slice(1); if (['pending', 'approved', 'completed', 'cancelled'].includes(h)) $('#rfilter').value = h;
-        $('#rfilter').onchange = () => { history.replaceState(null, '', $('#rfilter').value ? '#' + $('#rfilter').value : location.pathname); drawRes() }
+        $('#rfilter').onchange = () => { PG.res = 1; history.replaceState(null, '', $('#rfilter').value ? '#' + $('#rfilter').value : location.pathname); drawRes() }
+    }
+    /* Verify / Reject: nothing is sent until the admin confirms in the #pcd popup (same look as #pfd / #rfd) */
+    const pcd = $('#pcd'); let pcur = null, pbusy = false;
+    const PAYW = {
+        verified: { t: 'Verify this payment?', m: 'Please check the details below before verifying this payment.', b: 'Confirm verify', c: 'btn' },
+        rejected: { t: 'Reject this payment?', m: 'Please check the details below before rejecting this payment.', b: 'Confirm reject', c: 'btn ghost danger' }
+    };
+    const askPay = (p, s) => {
+        const w = PAYW[s]; if (!pcd || !w) return;
+        pcur = { id: p.id, s }; pbusy = false;
+        $('#pctitle').textContent = w.t; $('#pcmsg').textContent = w.m;
+        $('#pcref').textContent = p.ref_no || '-'; $('#pcguest').textContent = p.guest || '-'; $('#pcamt').textContent = peso(p.amount);
+        $('#pcwarn').textContent = s == 'verified' && p.kind == 'down' && p.method != 'cash' && +p.amount < +p.downpayment ? `Amount is short of the required downpayment of ${peso(p.downpayment)}.` : '';
+        $('#pcerr').textContent = '';
+        const ok = $('#pcok'); ok.textContent = w.b; ok.className = w.c; ok.disabled = false; $('#pcno').disabled = false; $('#pcx').disabled = false;
+        pcd.showModal(); $('#pcno').focus()
+    };
+    if (pcd) {
+        const pcClose = () => { if (!pbusy) pcd.close() };   /* can't be dismissed while the request is running */
+        $('#pcx').onclick = $('#pcno').onclick = pcClose;
+        pcd.addEventListener('cancel', e => { if (pbusy) e.preventDefault() });   /* Esc */
+        pcd.addEventListener('click', e => { const r = pcd.getBoundingClientRect(); if (e.target === pcd && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) pcClose() });
+        pcd.addEventListener('close', () => { pcur = null });
+        $('#pcok').onclick = async () => {
+            if (!pcur || pbusy) return;
+            const { id, s } = pcur, ok = $('#pcok'); pbusy = true; ok.disabled = true; $('#pcno').disabled = true; $('#pcx').disabled = true; $('#pcerr').textContent = '';
+            let r; try { r = await post('pay_status', { id, s }) } catch (_) { r = { error: 'Could not reach the server. Please try again.' } }
+            pbusy = false; $('#pcno').disabled = false; $('#pcx').disabled = false;
+            if (r && r.error) { $('#pcerr').textContent = r.error; ok.disabled = false; load(); return }
+            pcd.close(); load()
+        }
     }
     const payClick = async e => {
         const rv = e.target.closest('[data-rv]');
@@ -174,7 +244,7 @@ if ($('#dash')) {
             if (!confirm('Set this payment back to pending? It will go back into the list of payments to verify.')) return;
             rv.disabled = true; const r = await post('pay_revert', { id: rv.dataset.rv }); if (r.error) alert(r.error); load(); return
         }
-        const x = e.target.closest('[data-pid]'); if (x) { x.disabled = true; const r = await post('pay_status', { id: x.dataset.pid, s: x.dataset.s }); if (r.error) alert(r.error); load() }
+        const x = e.target.closest('[data-pid]'); if (x) { const p = PAYS[x.dataset.pid]; if (p) askPay(p, x.dataset.s); else load() }
     };
     ['#pays', '#ovpays'].forEach(k => { if ($(k)) $(k).onclick = payClick });
 
@@ -301,7 +371,7 @@ if ($('#dash')) {
             const t = TYPES.find(x => x.code == tr.dataset.code), ch = !!t && e.target.value.trim() != t.label;
             tr.classList.toggle('dirty', ch); tr.querySelector('[data-tsave]').disabled = !ch
         });
-        const typesChanged = r => { TYPES = r.types; drawTypes(); drawRw(); fillAf() };
+        const typesChanged = r => { TYPES = r.types; drawTypes(); drawRw(); fillAf(); if (window.vgSet) vgSet({ types: r.types }) };
         $('#rtt').onclick = async e => {
             const tr = e.target.closest('tr[data-code]'), b = e.target.closest('button'); if (!tr || !b) return;
             const code = tr.dataset.code, msg = $('#rtmsg'), t = TYPES.find(x => x.code == code); if (!t) return;
@@ -341,7 +411,7 @@ if ($('#dash')) {
             MAXW = r.max_wheel; MAXN = r.max_nights || 30; TYPES = r.types; ROOMOPTS = r.rooms; KNOWN = r.prizes.map(p => +p.id); BASEROWS = {};
             W = r.prizes.map(p => ({ k: ++uid, id: +p.id, label: p.label, kind: p.kind, pct: +p.pct, room: p.room_id ? String(p.room_id) : (p.room_type || 'any'), nights: +p.nights || 2, chance: p.chance, active: +p.active }));
             W.forEach(x => BASEROWS[x.id] = JSON.stringify(norm(x)));
-            $('#rwpct').value = +r.percent; BASE = rwSig(); drawRw(); fillAf(); if (!$('#rtt tr.dirty')) drawTypes()
+            $('#rwpct').value = +r.percent; BASE = rwSig(); drawRw(); fillAf(); if (!$('#rtt tr.dirty')) drawTypes(); if (window.vgSet) vgSet(r)
         };
         $('#rwt').addEventListener('input', e => rwEdit(e)); $('#rwt').addEventListener('change', e => rwEdit(e));
         function rwEdit(e) {
@@ -415,6 +485,72 @@ if ($('#dash')) {
         window.loadRw = loadRw
     }
 
+    /* Rewards > Give a voucher: 1) find the guest by number / email / first + last name, 2) pick the right one, 3) choose the voucher and give it.
+       Reward types and rooms come from the same 'rewards_get' call as the table above (loadRw hands them over through vgSet). */
+    if ($('#vgf')) {
+        const vgf = $('#vgf'), vgg = $('#vgg'), VG = { types: [], rooms: [], maxn: 30, found: [], guest: null };
+        const vgBase = code => (VG.types.find(t => t.code == code) || {}).base || '';
+        const vgRoomOk = v => v == 'any' || v == 'standard' || v == 'family' || VG.rooms.some(m => String(m.id) == String(v));
+        const vgRoomWord = v => v == 'standard' ? 'Standard Room' : v == 'family' ? 'Family Room' : v == 'any' ? 'Room' : ((VG.rooms.find(m => String(m.id) == String(v)) || {}).name || '');
+        const vgRoomOpts = sel => [['any', 'Any Standard or Family room'], ['standard', 'Any Standard room'], ['family', 'Any Family room']].map(o => `<option value="${o[0]}"${o[0] == sel ? ' selected' : ''}>${o[1]}</option>`).join('') +
+            (VG.rooms.length ? '<optgroup label="Specific room">' + VG.rooms.map(m => `<option value="${m.id}"${String(m.id) == String(sel) ? ' selected' : ''}>${esc(m.name)} (${m.type}${+m.active ? '' : ', closed'})</option>`).join('') + '</optgroup>' : '');
+        /* suggested voucher name, same wording as the wheel rewards */
+        const vgAuto = () => {
+            const b = vgBase(vgg.kind.value);
+            if (b == 'pct') { const p = +vgg.pct.value; return p >= 1 && p <= 100 ? `${p}% off voucher` : '' }
+            if (b == 'free_room') { const n = +vgg.nights.value, v = vgg.room.value; if (!vgRoomOk(v) || !(n >= 1)) return ''; const spec = !['any', 'standard', 'family'].includes(v); return `Free ${vgRoomWord(v)}${spec ? ' stay' : ''}, ${n} night${n == 1 ? '' : 's'}` }
+            return ''   /* free food: the admin names the food */
+        };
+        const vgSync = e => {
+            const b = vgBase(vgg.kind.value); $$('#vgg [data-for]').forEach(l => l.hidden = !l.dataset.for.split(' ').includes(b));
+            if (!e || ['kind', 'pct', 'room', 'nights'].includes(e.target.name)) { const cur = vgg.label.value.trim(); if (!cur || cur == vgg.dataset.auto) { const nn = vgAuto(); vgg.label.value = nn; vgg.dataset.auto = nn } }
+        };
+        window.vgSet = r => {
+            if (r.types) VG.types = r.types.filter(t => ['pct', 'free_room', 'free_food'].includes(t.base));   /* no VIP vouchers */
+            if (r.rooms) VG.rooms = r.rooms; if (r.max_nights) VG.maxn = +r.max_nights;
+            const sig = JSON.stringify([VG.types, VG.rooms, VG.maxn]); if (vgg.dataset.sig == sig) return;   /* the list is refreshed every 15 s: only redraw when something changed */
+            vgg.dataset.sig = sig; const kv = vgg.kind.value, rv = vgg.room.value;
+            vgg.kind.innerHTML = VG.types.map(t => `<option value="${esc(t.code)}"${t.code == kv ? ' selected' : ''}>${esc(t.label)}</option>`).join('');
+            vgg.room.innerHTML = vgRoomOpts(rv || 'any'); vgg.nights.max = VG.maxn; vgSync()
+        };
+        vgg.addEventListener('input', vgSync); vgg.addEventListener('change', vgSync);
+
+        const vgPick = g => {
+            VG.guest = g; $('#vgwho').textContent = `${g.name} (${[g.email, g.phone].filter(Boolean).join(' / ') || 'no contact details'})`;
+            $('#vgwarn').hidden = !+g.noacct; $('#vggmsg').textContent = ''; vgg.hidden = false
+        };
+        vgf.onsubmit = async e => {
+            e.preventDefault(); const msg = $('#vgfmsg'), b = $('#vgfind'), list = $('#vglist'); if (b.disabled) return;
+            msg.textContent = ''; list.innerHTML = ''; vgg.hidden = true; VG.guest = null; VG.found = []; b.disabled = true;
+            const r = await post('voucher_find', Object.fromEntries(new FormData(vgf))); b.disabled = false;
+            if (r.error) { msg.className = 'err vgwide'; msg.textContent = r.error; return }
+            VG.found = r.guests;
+            if (!r.guests.length) { msg.className = 'err vgwide'; msg.textContent = 'No guest matches. Check the details and try again.'; return }
+            list.innerHTML = r.guests.map(g => `<label class="vgpick"><input type="radio" name="vgpick" value="${g.id}"><span><b>${esc(g.name)}</b>${+g.noacct ? ' <span class="tag">no account</span>' : ''}<br><small class="mu">${[g.email, g.phone].filter(Boolean).map(esc).join(' / ') || 'No contact details'}</small></span></label>`).join('');
+            if (r.more) { msg.className = 'mu vgwide'; msg.textContent = 'More than 20 guests match. Only the first 20 are shown, so narrow the search.' }
+            else if (r.guests.length > 1) { msg.className = 'mu vgwide'; msg.textContent = `${r.guests.length} guests match. Pick the right one.` }
+            if (r.guests.length == 1) { list.querySelector('input').checked = true; vgPick(r.guests[0]) }
+        };
+        $('#vglist').addEventListener('change', e => { const g = VG.found.find(x => x.id == e.target.value); if (g) vgPick(g) });
+
+        vgg.onsubmit = async e => {
+            e.preventDefault(); const msg = $('#vggmsg'), b = $('#vggo'); if (!VG.guest || b.disabled) return;   /* disabled while the request runs: no double submit */
+            msg.className = 'wmsg err'; msg.textContent = '';
+            const kind = vgg.kind.value, base = vgBase(kind), label = vgg.label.value.trim(), pct = +vgg.pct.value, nights = +vgg.nights.value;
+            if (!base) { msg.textContent = 'Choose a reward type'; return }
+            if (!label || label.length > 60) { msg.textContent = 'The voucher needs a name (up to 60 characters)'; return }
+            if (base == 'pct' && !(Number.isInteger(pct) && pct >= 1 && pct <= 100)) { msg.textContent = 'The discount must be a whole number from 1% to 100%'; return }
+            if (base == 'free_room' && !vgRoomOk(vgg.room.value)) { msg.textContent = 'Choose which room the free stay is for'; return }
+            if (base == 'free_room' && !(Number.isInteger(nights) && nights >= 1 && nights <= VG.maxn)) { msg.textContent = `Free nights must be a whole number from 1 to ${VG.maxn}`; return }
+            b.disabled = true; const g = VG.guest;
+            const r = await post('voucher_give', { guest_id: g.id, kind, label, pct: vgg.pct.value, room: vgg.room.value, nights: vgg.nights.value });
+            b.disabled = false;
+            if (r.error) { msg.textContent = r.error; return }
+            msg.className = 'wmsg ok'; msg.textContent = `Voucher ${r.code} (${label}) given to ${g.name}. It expires on ${r.expires}.` + (+r.noacct ? ' They have no account, so they will not see a notification.' : ' They were notified.');
+            vgg.label.value = ''; vgg.dataset.auto = ''; vgSync()
+        };
+    }
+
     /* walk-in booking with live price preview */
     if ($('#wf')) {
     const wf = $('#wf'), wq = $('#wq'), wmsg = $('#wmsg');
@@ -430,7 +566,7 @@ if ($('#dash')) {
         e.preventDefault(); wmsg.textContent = ''; wmsg.className = 'err'; const r = await post('walkin', Object.fromEntries(new FormData(wf)));
         if (r.error) { wmsg.textContent = r.error; return }
         wmsg.className = 'ok'; wmsg.textContent = `Booked ${r.ref}. Total ${peso(r.total)}, received ${peso(r.paid)}, balance ${peso(r.balance)}.`;
-        wf.name.value = wf.phone.value = wf.email.value = wf.amount.value = ''; wf.pax.value = 2; load().then(quote)
+        wf.first_name.value = wf.last_name.value = wf.phone.value = wf.email.value = wf.amount.value = ''; wf.pax.value = 2; load().then(quote)
     };
     }
 
@@ -438,14 +574,20 @@ if ($('#dash')) {
     const rp = $('#rpf'), d0 = new Date(); if (rp) { rp.from.value = `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-01`; rp.to.value = today() }
 
     /* search boxes (Payments and Reservations pages): typing re-queries the server a moment after the last key */
-    ['#psearch', '#rsearch'].forEach(k => { const i = $(k); if (!i) return; let t; i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { SEARCH = i.value.trim(); load() }, 250) }) });
+    ['#psearch', '#rsearch'].forEach(k => { const i = $(k); if (!i) return; let t; i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { SEARCH = i.value.trim(); PG.res = PG.pays = 1; load() }, 250) }) });
+
+    /* Payments "Show" filter: remembered in the URL hash (#pending, #verified, #rejected), the server does the filtering */
+    if ($('#pfilter')) {
+        const h = location.hash.slice(1); if (['pending', 'verified', 'rejected'].includes(h)) { $('#pfilter').value = h; PSTATUS = h }
+        $('#pfilter').onchange = () => { PSTATUS = $('#pfilter').value; PG.pays = 1; history.replaceState(null, '', PSTATUS ? '#' + PSTATUS : location.pathname); load() }
+    }
 
     /* month arrows (Overview) */
     if ($('#mnav')) { $('#mprev').onclick = () => goMonth(shiftM(curM(), -1)); $('#mnext').onclick = () => goMonth(shiftM(curM(), 1)); $('#mnow').onclick = () => goMonth(null) }
 
     /* change logs (Reports page): who changed what, and when */
     if ($('#clog')) {
-        const cf = $('#clf'), AREA = { room: 'Room', reward: 'Reward', reward_type: 'Reward type', points: 'Points rate' };
+        const cf = $('#clf'), AREA = { room: 'Room', reward: 'Reward', reward_type: 'Reward type', points: 'Points rate', password: 'Password', admin: 'Admin account' };
         const loadLogs = async () => {
             const r = await post('changelog_get', Object.fromEntries(new FormData(cf))); if (r.error) return;
             $('#clwrap').hidden = false;
@@ -458,5 +600,28 @@ if ($('#dash')) {
         window.loadLogs = loadLogs
     }
 
+    /* change password (Change password page) */
+    if ($('#pwf')) {
+        const pf = $('#pwf'), pmsg = $('#pwmsg'), pbtn = $('.btn', pf);
+        const say = (t, ok) => { pmsg.textContent = t; pmsg.className = 'pwmsg ' + (ok ? 'ok' : 'err') };
+        $$('input', pf).forEach(i => i.addEventListener('input', () => { if (pmsg.classList.contains('err')) say('') }));
+        pf.onsubmit = async e => {
+            e.preventDefault(); say('');
+            const cur = pf.cur.value, nw = pf.new.value, cf = pf.confirm.value;
+            /* same rules as the server, so the common mistakes are caught without a round trip (the server still checks everything) */
+            const bad = !cur ? ['Enter your current password.', pf.cur]
+                : nw.length < 8 ? ['The new password must be at least 8 characters.', pf.new]
+                : nw == cur ? ['The new password must be different from your current password.', pf.new]
+                : nw != cf ? ['The new password and its confirmation do not match.', pf.confirm] : null;
+            if (bad) { say(bad[0]); bad[1].focus(); return }
+            pbtn.disabled = true; pf.setAttribute('aria-busy', 'true');
+            const r = await post('admin_pass', { cur, new: nw, confirm: cf });
+            pbtn.disabled = false; pf.removeAttribute('aria-busy');
+            if (r.error) { say(r.error); return }
+            pf.reset(); say('Password changed. Use your new password the next time you sign in.', true)
+        };
+    }
+
+    wirePager('res', drawRes); wirePager('pays', drawPays);
     load(); setInterval(() => { if (!$('#dash').hidden) load() }, 15000);
 }

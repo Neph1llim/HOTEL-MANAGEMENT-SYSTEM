@@ -3,8 +3,9 @@ $page = 'walkin';
 $title = 'Walk-in booking';
 require __DIR__ . '/admin-top.php';
 ?>
-            <form id="wf" class="panel wform"><label>Guest name<input name="name" required
-                        maxlength="80"></label><label>Mobile number<input name="phone" required
+            <form id="wf" class="panel wform"><label>First name<input name="first_name" required
+                        maxlength="50"></label><label>Last name<input name="last_name" required
+                        maxlength="50"></label><label>Mobile number<input name="phone" required
                         maxlength="30"></label><label>Email (optional)<input type="email" name="email"
                         maxlength="100"></label>
                 <label>Room<select name="room" required></select></label><label>Check-in<input type="date" name="ci"

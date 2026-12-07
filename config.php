@@ -5,8 +5,23 @@ $pdo = new PDO('mysql:host=localhost;dbname=bellavista;charset=utf8mb4', 'root',
 /* rooms can be deleted from Admin > Rooms & Rates; a room with booking history is hidden (deleted=1) instead of erased. Adds the column on databases made before this feature. */
 if (!$pdo->query("SHOW COLUMNS FROM rooms LIKE 'deleted'")->fetch())
    $pdo->exec('ALTER TABLE rooms ADD deleted TINYINT DEFAULT 0');
+/* ---------- admin roles (Admin > Super admin) ----------
+   admins.role   : 'admin' (daily work) or 'superadmin' (also manages the admin accounts).
+   admins.active : 0 blocks the login without deleting the account (a deactivated admin is also signed out on their next request).
+   Both columns are added to databases made before this feature. The default "admin" account becomes the first super admin, but only while no super admin exists yet. */
+if (!$pdo->query("SHOW COLUMNS FROM admins LIKE 'role'")->fetch())
+   $pdo->exec("ALTER TABLE admins ADD role ENUM('admin','superadmin') NOT NULL DEFAULT 'admin' AFTER pass");
+if (!$pdo->query("SHOW COLUMNS FROM admins LIKE 'active'")->fetch())
+   $pdo->exec('ALTER TABLE admins ADD active TINYINT NOT NULL DEFAULT 1 AFTER role');
 if (!$pdo->query('SELECT COUNT(*) c FROM admins')->fetch()['c'])
-   $pdo->prepare('INSERT INTO admins(username,pass) VALUES("admin",?)')->execute([password_hash('admin123', PASSWORD_DEFAULT)]);
+   $pdo->prepare('INSERT INTO admins(username,pass,role) VALUES("admin",?,"superadmin")')->execute([password_hash('admin123', PASSWORD_DEFAULT)]);
+if (!$pdo->query("SELECT 1 FROM admins WHERE role='superadmin' LIMIT 1")->fetch())
+   $pdo->exec("UPDATE admins SET role='superadmin' WHERE username='admin'");
+/* change_logs (Admin > Reports > Change logs, Admin > Super admin): area also takes 'admin' for changes to admin accounts. Creates the table on databases that never had it. */
+if (!$pdo->query("SHOW TABLES LIKE 'change_logs'")->fetch())
+   $pdo->exec("CREATE TABLE change_logs (id INT AUTO_INCREMENT PRIMARY KEY, admin VARCHAR(80) NOT NULL, area ENUM('room','reward','reward_type','points','password','admin') NOT NULL, item VARCHAR(80) NOT NULL, summary VARCHAR(500) NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX (created_at), INDEX (area))");
+elseif (strpos($pdo->query("SHOW COLUMNS FROM change_logs LIKE 'area'")->fetch()['Type'], "'admin'") === false)
+   $pdo->exec("ALTER TABLE change_logs MODIFY area ENUM('room','reward','reward_type','points','password','admin') NOT NULL");
 /* ---------- rewards: settings + wheel prizes (edited in Admin > Rewards) ----------
    settings      : key/value pairs. points_percent = % of a completed stay's total that is awarded as points.
    wheel_prizes  : one row per wheel reward. chance = probability in percent (enabled rewards add up to 100).

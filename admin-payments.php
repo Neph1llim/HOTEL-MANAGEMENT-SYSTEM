@@ -5,6 +5,14 @@ require __DIR__ . '/admin-top.php';
 ?>
             <div class="sh toolbar">
                 <input id="psearch" class="search" type="search" placeholder="Search name, email, contact no. or reference no." aria-label="Search payments" autocomplete="off">
+                <label class="shlabel" for="pfilter">Show
+                    <select id="pfilter" aria-label="Show payments by status">
+                        <option value="">All</option>
+                        <option value="pending">Pending</option>
+                        <option value="verified">Verified</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </label>
             </div>
             <style>
                 /* Bounded scroll area, scoped to this page */
@@ -33,12 +41,15 @@ require __DIR__ . '/admin-top.php';
             <div class="panel tw scroll-box" id="pays-scroll">
                 <table id="pays"></table>
             </div>
+            <div id="pays-pager" class="pager" hidden></div>
             <script>
-                /* Jump back to the top of the list whenever the search changes */
+                /* Jump back to the top of the list whenever the search or the status filter changes */
                 (function(){
                     var box=document.getElementById('pays-scroll'),
-                        s=document.getElementById('psearch');
+                        s=document.getElementById('psearch'),
+                        f=document.getElementById('pfilter');
                     if(box&&s) s.addEventListener('input',function(){box.scrollTop=0;});
+                    if(box&&f) f.addEventListener('change',function(){box.scrollTop=0;});
                 })();
             </script>
 <?php require __DIR__ . '/admin-bottom.php'; ?>

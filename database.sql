@@ -1,5 +1,5 @@
 -- Bella Vista DATABASE. Fresh install: phpMyAdmin > Import > this file > Go.
--- Creates the database, all tables, the 7 default rooms and the default admin (admin / admin123).
+-- Creates the database, all tables, the 7 default rooms and the default admin (admin / admin123, a super admin).
 -- Safe to run more than once: existing tables and rows are left untouched.
 CREATE DATABASE IF NOT EXISTS bellavista CHARACTER SET utf8mb4;
 USE bellavista;
@@ -94,8 +94,15 @@ CREATE TABLE IF NOT EXISTS notifications (
 CREATE TABLE IF NOT EXISTS admins (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(30) UNIQUE,
-    pass VARCHAR(255)
+    pass VARCHAR(255),
+    role ENUM ('admin', 'superadmin') NOT NULL DEFAULT 'admin',
+    active TINYINT NOT NULL DEFAULT 1
 );
+
+-- Admin roles (Admin > Super admin). role: 'admin' or 'superadmin'. active = 0 blocks the login without deleting the account.
+-- Also upgrades a database that was installed before roles existed.
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS role ENUM ('admin', 'superadmin') NOT NULL DEFAULT 'admin' AFTER pass;
+ALTER TABLE admins ADD COLUMN IF NOT EXISTS active TINYINT NOT NULL DEFAULT 1 AFTER role;
 
 CREATE TABLE IF NOT EXISTS settings (
     k VARCHAR(40) PRIMARY KEY,
@@ -137,19 +144,22 @@ CREATE TABLE IF NOT EXISTS minigame_claims (
 );
 
 -- Change logs (Admin > Reports > Change logs): who changed what, and when. One row per changed item.
--- area = which part of the admin was changed: room (Rooms & Rates), reward (wheel rewards), reward_type, points (points rate).
+-- area = which part of the admin was changed: room (Rooms & Rates), reward (wheel rewards), reward_type, points (points rate), password (an admin changed their own password), admin (admin accounts, Admin > Super admin).
 -- admin = the admin's username at the time (kept as text so the log survives if the account is renamed or removed).
 -- item = the room / reward / type name; summary = short description of the change, e.g. Rate: ₱3,500 → ₱4,000.
 CREATE TABLE IF NOT EXISTS change_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     admin VARCHAR(80) NOT NULL,
-    area ENUM ('room', 'reward', 'reward_type', 'points') NOT NULL,
+    area ENUM ('room', 'reward', 'reward_type', 'points', 'password', 'admin') NOT NULL,
     item VARCHAR(80) NOT NULL,
     summary VARCHAR(500) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX (created_at),
     INDEX (area)
 );
+
+-- area 'admin' = changes to admin accounts (Admin > Super admin), 'password' = an admin changed their own password. Also upgrades a change_logs table made before it existed.
+ALTER TABLE change_logs MODIFY area ENUM ('room', 'reward', 'reward_type', 'points', 'password', 'admin') NOT NULL;
 
 -- Default rooms (only added when the rooms table is empty)
 INSERT INTO rooms (name, type, rate, base_cap, max_cap, active)
@@ -189,9 +199,13 @@ SELECT * FROM (
 ) AS default_prizes
 WHERE NOT EXISTS (SELECT 1 FROM wheel_prizes);
 
--- Default admin: admin / admin123 (change the password after first login)
-INSERT IGNORE INTO admins (username, pass)
-VALUES ('admin', '$2y$10$nFrAvGcMwpHIGMI1Y2q35uEA1O2V5qjkKwI.M5WU8WofYmhoxZaTC');
+-- Default admin: admin / admin123 (change the password after first login). The default admin is the first super admin.
+INSERT IGNORE INTO admins (username, pass, role)
+VALUES ('admin', '$2y$10$nFrAvGcMwpHIGMI1Y2q35uEA1O2V5qjkKwI.M5WU8WofYmhoxZaTC', 'superadmin');
+
+-- Databases that already had admin accounts: make the default admin a super admin, but only while no super admin exists yet.
+UPDATE admins SET role = 'superadmin'
+WHERE username = 'admin' AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM admins WHERE role = 'superadmin') AS existing_supers);
 
 -- Voucher expiry. NULL = no expiry. The window (days) is configurable in settings.
 ALTER TABLE vouchers ADD COLUMN IF NOT EXISTS expires_at DATETIME NULL AFTER created_at;

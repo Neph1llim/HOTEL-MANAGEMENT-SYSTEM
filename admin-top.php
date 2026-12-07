@@ -3,6 +3,8 @@
    Each admin page sets $page (nav key), $title and optionally $sub, then requires this file
    and finishes with admin-bottom.php. */
 define('ADMIN', 1);
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+if (($_SESSION['role'] ?? '') === 'superadmin') { header('Location: admin-super.php'); exit; }
 $page  = $page  ?? 'overview';
 $title = $title ?? 'Dashboard';
 $sub   = $sub   ?? '';
@@ -313,6 +315,7 @@ $nav = [
             </nav>
             <div class="sidefoot">
                 <a href="index.php"><?= adm_icon('<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>') ?><span>View website</span></a>
+                <a href="admin-password.php" <?= $page === 'password' ? 'class="on" aria-current="page"' : '' ?>><?= adm_icon('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>') ?><span>Change password</span></a>
                 <button id="logout" type="button"><?= adm_icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>') ?><span>Log out</span></button>
             </div>
         </aside>

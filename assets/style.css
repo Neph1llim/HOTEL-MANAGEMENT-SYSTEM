@@ -709,16 +709,13 @@ a.kpi:hover {
 }
 
 .kpis {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: .65rem;
-    overflow-x: auto;
-    padding-bottom: 2px
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: .8rem
 }
 
 .kpi {
-    flex: 1 1 0;
-    min-width: 5.8rem;
+    min-width: 0;
     background: var(--sf);
     border: 1px solid var(--ln);
     border-radius: 12px;
@@ -2164,14 +2161,27 @@ tr.dirty td {
     white-space: nowrap
 }
 
-@media(max-width:1500px) {
-    .kpis {
-        gap: .5rem
+/* KPI boxes: 5 x 2 on desktop, then 3 columns, then 2 columns */
+@media(max-width:1180px) {
+    .kpi {
+        padding: .75rem .65rem
     }
 
-    .kpi {
-        min-width: 5rem;
-        padding: .75rem .65rem
+    .kpi b {
+        font-size: 1rem
+    }
+}
+
+@media(max-width:900px) {
+    .kpis {
+        grid-template-columns: repeat(3, 1fr)
+    }
+}
+
+@media(max-width:600px) {
+    .kpis {
+        grid-template-columns: repeat(2, 1fr);
+        gap: .6rem
     }
 }
 
@@ -2775,7 +2785,8 @@ footer.foot::before {
     flex-direction: column
 }
 
-#pfd .pfhead {
+#pfd .pfhead,
+#pcd .pfhead {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2794,7 +2805,8 @@ footer.foot::before {
     white-space: nowrap
 }
 
-#pfd .pfx {
+#pfd .pfx,
+#pcd .pfx {
     flex: 0 0 auto;
     margin-left: auto;
     width: 2.25rem;
@@ -2814,7 +2826,9 @@ footer.foot::before {
 }
 
 #pfd .pfx:hover,
-#pfd .pfx:focus-visible {
+#pfd .pfx:focus-visible,
+#pcd .pfx:hover:not(:disabled),
+#pcd .pfx:focus-visible {
     background: var(--gold);
     color: var(--forest-d);
     border-color: var(--gold);
@@ -2946,4 +2960,403 @@ html[lang=tl] .top nav { gap: .3rem 1.1rem }
 
 .rpt .nw {
     white-space: nowrap
+}
+
+/* ---- confirm Verify / Reject popup (same frame and header as the payment proof popup) ---- */
+#pcd {
+    position: fixed;
+    width: min(92vw, 440px);
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 20px
+}
+
+#pcd[open] {
+    display: flex;
+    flex-direction: column
+}
+
+#pcd .pfhead h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.3;
+    min-width: 0
+}
+
+#pcd .pfx:disabled {
+    opacity: .5;
+    cursor: not-allowed
+}
+
+#pcd .pcbody {
+    display: grid;
+    gap: .9rem;
+    padding: 1.1rem 1.4rem 1.4rem
+}
+
+#pcd .pcmsg,
+#pcd .pcwarn,
+#pcd .pcerr {
+    margin: 0
+}
+
+#pcd .pcmsg {
+    color: var(--mu)
+}
+
+#pcd .pcwarn,
+#pcd .pcerr {
+    font-size: .9rem
+}
+
+#pcd .pcwarn:empty,
+#pcd .pcerr:empty {
+    display: none
+}
+
+#pcd .pcdl {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--gold-lo) 45%, var(--ln));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--pri) 6%, transparent);
+    overflow: hidden
+}
+
+#pcd .pcdl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .7rem .95rem
+}
+
+#pcd .pcdl > div + div {
+    border-top: 1px solid var(--ln)
+}
+
+#pcd .pcdl dt {
+    flex: none;
+    font-size: .85rem;
+    color: var(--mu)
+}
+
+#pcd .pcdl dd {
+    margin: 0;
+    min-width: 0;
+    text-align: right;
+    font-weight: 600;
+    overflow-wrap: anywhere
+}
+
+#pcd #pcamt {
+    font: 600 1.2rem var(--hd);
+    color: var(--acc-tx)
+}
+
+#pcd .pcacts {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: .2rem
+}
+
+@media(max-width:480px) {
+    #pcd .pcacts .btn {
+        flex: 1 1 100%;
+        text-align: center
+    }
+}
+
+/* ---- Payments page: "Show" status filter next to the search box ---- */
+.sh.toolbar .shlabel {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    white-space: nowrap
+}
+
+/* ---- pagination bar under the Reservations / Payments tables ---- */
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    margin-top: .8rem
+}
+
+.pager[hidden] {
+    display: none
+}
+
+.pager .pgn {
+    color: var(--mu);
+    font-size: .85rem
+}
+
+.pager .pgc {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-left: auto
+}
+
+.pager .pgb,
+.pager .pgi {
+    min-width: 2.3rem;
+    height: 2.3rem;
+    padding: 0 .6rem;
+    border: 1px solid var(--ln);
+    border-radius: 10px;
+    background: var(--sf);
+    color: inherit;
+    font: 600 .9rem var(--bd);
+    text-align: center;
+    line-height: 1
+}
+
+.pager .pgb {
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s, color .15s
+}
+
+.pager .pgb:hover:not(:disabled) {
+    border-color: var(--pri);
+    color: var(--pri)
+}
+
+.pager .pgb:disabled {
+    opacity: .45;
+    cursor: not-allowed
+}
+
+/* current page: the editable box, filled like the gold "hi" KPI so it reads as "you are here" */
+.pager .pgi {
+    width: 3.6rem;
+    padding: 0 .3rem;
+    background: var(--pri);
+    border-color: var(--pri);
+    color: var(--on);
+    -moz-appearance: textfield;
+    appearance: textfield
+}
+
+.pager .pgi::-webkit-outer-spin-button,
+.pager .pgi::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0
+}
+
+@media(max-width:600px) {
+    .pager {
+        justify-content: center
+    }
+
+    .pager .pgc {
+        margin-left: 0;
+        justify-content: center
+    }
+}
+
+/* ---- Rewards: Give a voucher (find the guest, pick one, choose the voucher) ---- */
+#vgf [hidden],
+#vgg[hidden],
+#vgg [hidden] {
+    display: none !important
+}
+
+#vgf .vgwide,
+#vgg .vgwide {
+    grid-column: 1/-1;
+    margin: 0
+}
+
+#vgf .vglist {
+    grid-column: 1/-1;
+    display: grid;
+    gap: .5rem
+}
+
+#vgf .vglist:empty {
+    display: none
+}
+
+#vgf .vgpick {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    padding: .65rem .9rem;
+    border: 1px solid var(--ln);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .2s var(--ease), background .2s var(--ease)
+}
+
+#vgf .vgpick:hover {
+    border-color: var(--gold-lo)
+}
+
+#vgf .vgpick:has(input:checked) {
+    border-color: var(--gold);
+    background: color-mix(in srgb, var(--gold) 12%, transparent)
+}
+
+#vgf .vgpick input {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    min-width: 0;
+    margin-top: .2rem
+}
+
+#vgf .vgfmsg:empty,
+#vgf #vgfmsg:empty {
+    display: none
+}
+
+#vgg .vgwarn {
+    padding: .5rem .8rem;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--err) 12%, transparent);
+    color: var(--err)
+}
+
+/* ---- admin: change password ---- */
+.sidefoot a.on {
+    background: #113320;
+    color: #E8C868
+}
+
+.pwcard {
+    max-width: 30rem;
+    padding: 1.1rem 1.2rem 1.3rem;
+    margin-top: .8rem
+}
+
+#pwf {
+    display: grid;
+    gap: 1rem
+}
+
+#pwf label {
+    min-width: 0
+}
+
+#pwf input {
+    width: 100%;
+    min-width: 0
+}
+
+#pwf .pwhint {
+    margin: -.4rem 0 0;
+    font-size: .82rem
+}
+
+#pwf .btn {
+    justify-self: start
+}
+
+#pwmsg {
+    margin: 0;
+    padding: .55rem .85rem;
+    border-radius: 8px;
+    font-size: .92rem
+}
+
+#pwmsg:empty {
+    display: none
+}
+
+#pwmsg.err {
+    color: var(--err);
+    background: color-mix(in srgb, var(--err) 12%, transparent)
+}
+
+#pwmsg.ok {
+    color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 12%, transparent)
+}
+
+/* ---- Admin > Super admin: admin accounts, create form, destructive-action history ---- */
+#sat th,
+#salog th {
+    white-space: normal;
+    vertical-align: bottom
+}
+
+.sa-msg {
+    margin: .6rem .2rem 0;
+    font-weight: 600
+}
+
+.sa-msg:empty {
+    display: none
+}
+
+.tag.sarole {
+    padding: .15rem .55rem;
+    border-radius: 99px;
+    border: 1px solid currentColor
+}
+
+.tag.sarole.superadmin {
+    color: var(--acc-tx);
+    background: color-mix(in srgb, var(--gold) 22%, transparent)
+}
+
+.tag.sarole.admin {
+    color: var(--mu)
+}
+
+#saf {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 14rem));
+    justify-content: start
+}
+
+#saf .btn {
+    grid-column: auto;
+    justify-self: start;
+    min-width: 0
+}
+
+#saf .wmsg:empty {
+    display: none
+}
+
+#sahf {
+    gap: .6rem 1rem;
+    margin-bottom: .8rem
+}
+
+#sapd .rff label {
+    display: grid;
+    gap: .3rem
+}
+
+#sapd .acts {
+    justify-content: flex-end
+}
+
+/* super admin layout */
+.sabadge {
+    display: block;
+    margin: .2rem 1rem .6rem;
+    padding: .2rem .6rem;
+    width: fit-content;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    background: var(--goldg);
+    color: var(--forest-d);
+    font: 700 .68rem/1.4 var(--bd);
+    letter-spacing: .12em
+}
+
+.side .brand small {
+    color: var(--gold-hi)
 }
