@@ -339,6 +339,7 @@ Object.assign(TL, {
   "Showing your 100 most recent notifications.": "Ipinapakita ang inyong 100 pinakabagong abiso.",
   Refund: "Refund", Alert: "Babala", Points: "Puntos", Reward: "premyo", Booking: "Reserbasyon", Update: "Update"
 });
+Object.assign(TL, { Regular: "Regular", "Family Room": "Family Room", Legends: "Mga Palatandaan" });
 let lang = localStorage.lang || 'en';
 const t = s => {
   if (lang != 'tl') return s; let m = /^(\d+) photographs$/.exec(s); if (m) return `${m[1]} na larawan`;
@@ -829,6 +830,13 @@ if (bf) {
     drag
       ? [drag.a < drag.b ? drag.a : drag.b, drag.a < drag.b ? drag.b : drag.a]
       : [bf.ci.value, bf.co.value];
+  const TYPES = [["standard", "Regular"], ["family", "Family Room"], ["hall", "Event Hall"]];
+  const takenOn = (day) =>
+    new Set(
+      calData.bookings
+        .filter((b) => b.checkin <= day && b.checkout > day)
+        .map((b) => +b.room_id),
+    );
   function drawCal() {
     if (!calData) return;
     const [Y, M] = calMonth.split("-").map(Number),
@@ -844,11 +852,7 @@ if (bf) {
     for (let d = 1; d <= days; d++) {
       const day = `${calMonth}-${String(d).padStart(2, "0")}`,
         past = day < calData.today;
-      const taken = new Set(
-          calData.bookings
-            .filter((b) => b.checkin <= day && b.checkout > day)
-            .map((b) => +b.room_id),
-        ),
+      const taken = takenOn(day),
         free = rooms.filter((r) => !taken.has(+r.id)).length;
       const st = past
           ? "past"
@@ -865,7 +869,15 @@ if (bf) {
               ? t("Free")
               : t("Booked");
       const inR = lo && hi && day >= lo && day <= hi;
-      h += `<button type="button" class="day ${st}${day == lo || day == hi ? " pick" : ""}${inR ? " inr" : ""}" data-day="${day}"${past ? " disabled" : ""}><span>${d}</span><small>${lbl}</small></button>`;
+      /* one pill per room type that still has a free room that night */
+      const pills = past
+        ? ""
+        : TYPES.filter(([type]) =>
+            rooms.some((r) => String(r.type).toLowerCase() == type && !taken.has(+r.id)),
+          )
+            .map(([type, name]) => `<i class="${type}" title="${t(name)}"></i>`)
+            .join("");
+      h += `<button type="button" class="day ${st}${day == lo || day == hi ? " pick" : ""}${inR ? " inr" : ""}" data-day="${day}"${past ? " disabled" : ""}><span>${d}</span><small>${lbl}</small><em class="pills">${pills}</em></button>`;
     }
     $("#cal").innerHTML = h;
     $("#csel").textContent =

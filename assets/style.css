@@ -3360,3 +3360,19 @@ html[lang=tl] .top nav { gap: .3rem 1.1rem }
 .side .brand small {
     color: var(--gold-hi)
 }
+
+/* ---- booking page: room-type legend and calendar pills ---- */
+:root { --silver: #9AA3AB }
+[data-theme=dark] { --silver: #D3D8DE }
+.rlegend { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--sf); border: 1px solid var(--ln); border-radius: 12px; padding: .5rem .8rem; font-size: .85rem }
+.rlegend caption { text-align: left; line-height: 1.6; font-weight: 600; font-size: .92rem; margin-bottom: .25rem }
+.rlegend td { border: 0; padding: .15rem 0 }
+.rlegend td:first-child { width: 1.8rem }
+.rlegend tr:hover td { background: none }
+.rlegend i, .pills i { display: block; width: 1.1rem; height: .4rem; border-radius: 99px; box-shadow: 0 0 0 1px #0006 }
+.rlegend i.standard, .pills .standard { background: var(--gold) }
+.rlegend i.family, .pills .family { background: var(--silver) }
+.rlegend i.hall, .pills .hall { background: var(--err) }
+.pills { display: flex; justify-content: center; gap: 3px; min-height: .4rem; margin-top: .25rem }
+@media (max-width: 560px) { .pills { gap: 2px } .pills i { width: .55rem } }
+#cal .day.pick .pills i { box-shadow: 0 0 0 1.5px #0A2214 }

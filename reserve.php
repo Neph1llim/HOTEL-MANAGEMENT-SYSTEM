@@ -5,10 +5,16 @@
 #cal .day.inr small { color: var(--tx) }
 #cal .day.pick { background: linear-gradient(135deg, #E8C868, #D4AF37 55%, #B88E28); border-color: #B88E28; color: #0A2214; outline: 0; box-shadow: 0 6px 16px -8px rgba(212, 175, 55, .9) }
 #cal .day.pick small { color: #0A2214 }
-/* title row: heading on the left, room dropdown on the right */
-.booktop { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem 2rem; flex-wrap: wrap }
-.booktop h1 { margin: 0 }
-.roomsel { min-width: 260px; max-width: 100%; text-align: left }
+/* title row: heading left, room dropdown middle, room-type legend right */
+.booktop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 1rem }
+.booktop h1 { grid-column: 1 / -1; margin: 0; font-size: clamp(2.2rem, 4.5vw, 3.2rem) }
+.avail { grid-column: span 2 }
+.avail h2 { margin-top: 0 }
+.avail h2::after { content: ""; display: block; width: 56px; height: 2px; margin-top: .5rem; border-radius: 2px; background: var(--goldg) }
+.avail p { margin-bottom: 0 }
+.roomsel { min-width: 0; text-align: left }
+.roomsel select { width: 100%; min-width: 0 }
+@media (max-width: 800px) { .booktop { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 /* one row of fields: check-in, check-out, guests, voucher */
 #bf { grid-template-columns: repeat(4, minmax(0, 1fr)) }
 @media (max-width: 800px) { #bf { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
@@ -35,12 +41,20 @@
 <section id="book" class="wrap">
     <div class="booktop">
         <h1 data-t>Book your stay</h1>
+        <div class="avail">
+            <h2 data-t>Check availability</h2>
+            <p class="mu"><span data-t>Check-in</span> 2:00 PM &middot; <span data-t>Check-out</span> 12:00 NN</p>
+        </div>
         <label class="roomsel"><span data-t>Room</span><select id="croom" aria-label="Room">
                 <option value="" data-t>All rooms (rooms free)</option>
             </select></label>
+        <table class="rlegend">
+            <caption data-t>Legends</caption>
+            <tr><td><i class="standard"></i></td><td data-t>Regular</td></tr>
+            <tr><td><i class="family"></i></td><td data-t>Family Room</td></tr>
+            <tr><td><i class="hall"></i></td><td data-t>Event Hall</td></tr>
+        </table>
     </div>
-    <h2 data-t style="margin-top:1.2rem">Check availability</h2>
-    <p class="mu"><span data-t>Check-in</span> 2:00 PM &middot; <span data-t>Check-out</span> 12:00 NN</p>
     <form id="bf" class="form"><label><span data-t>Check-in</span><input type="date" name="ci"
                 required></label><label><span data-t>Check-out</span><input type="date" name="co" required></label>
         <label><span data-t>Guests</span><input type="number" name="pax" min="1" max="40" value="2" required></label>
