@@ -29,7 +29,7 @@
             <p data-t>Open Monday to Sunday</p>
             <p><span data-t>Check-in</span> 2:00 PM</p>
             <p><span data-t>Check-out</span> 12:00 NN</p>
-            <p class="foot-links"><a href="policies.php" data-t>Policies</a> • <a href="admin.php" data-t>Staff login</a></p>
+            <p class="foot-links"></p>
         </div>
     </div>
 </footer>
