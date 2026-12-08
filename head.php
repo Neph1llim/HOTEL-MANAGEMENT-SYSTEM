@@ -15,8 +15,8 @@
         rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&text=0123456789&display=swap"
         rel="stylesheet">
-    <link rel="icon" type="image/png" href="assets/img/favicon.png">
-    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/HOTEL-MANAGEMENT-SYSTEM/assets/img/favicon.png?v=2">
+    <link rel="apple-touch-icon" href="/HOTEL-MANAGEMENT-SYSTEM/assets/img/apple-touch-icon.png?v=2">
     <link rel="stylesheet" href="assets/style.css">
     <style>
         /* notification bell (kept here so style.css stays untouched) */
