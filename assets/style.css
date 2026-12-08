@@ -3379,3 +3379,9 @@ html[lang=tl] .top nav { gap: .3rem 1.1rem }
 .pills { display: flex; justify-content: center; gap: 3px; min-height: .4rem; margin-top: .25rem }
 @media (max-width: 560px) { .pills { gap: 2px } .pills i { width: .55rem } }
 #cal .day.pick .pills i { box-shadow: 0 0 0 1.5px #0A2214 }
+
+/* ---- check availability: keep the voucher field inside its grid column (same width as the Legends box) ---- */
+#bf > * { min-width: 0 }
+#bf label:has([name=voucher]) { grid-column: auto; min-width: 0; max-width: 100% }
+#bf select[name=voucher] { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis }
+#vnote { overflow-wrap: anywhere }
