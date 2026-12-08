@@ -19,6 +19,10 @@
 .req{color:#D4AF37;font-weight:700;font-size:1.05em;line-height:1;margin-left:.15em}
 .authalert{margin:0 0 1rem;padding:.75rem 1rem;border-radius:12px;border:1px solid var(--c-err);color:var(--c-err);font-size:.9rem;background:color-mix(in srgb,var(--c-err) 10%,transparent)}
 .authalert:empty{display:none}
+.authalert.ok{border-color:var(--c-ok);color:var(--c-ok);background:color-mix(in srgb,var(--c-ok) 10%,transparent)}
+.pwrule{margin:-.25rem 0 .55rem;font-size:.74rem;color:var(--c-mu)}
+.forgot{margin:-.2rem 0 .5rem;text-align:right;font-size:.84rem}
+.forgot a{color:var(--c-gtx);font-weight:600;text-decoration:none}.forgot a:hover,.forgot a:focus-visible{text-decoration:underline}
 .authcard form{transition:opacity .2s ease,translate .3s ease}
 .authcard form.out{opacity:0;translate:0 -8px}
 .authcard form.inn{animation:authin .45s cubic-bezier(.22,.61,.36,1) both}
@@ -89,7 +93,7 @@
 .authcard input{height:2.5rem;padding:0 .9rem}.pw input{padding-right:2.6rem}.pwt{width:2rem;height:2rem}
 .fe{font-size:.74rem;line-height:1.15}.fe:not(:empty){margin-top:.2rem}
 .row2{gap:0 .6rem}.authbtn{height:2.6rem;margin-top:.25rem}.swap{margin-top:.6rem;font-size:.88rem}
-.authcard:has(#rg:not([hidden])) .emblem,#rg .sub{display:none}
+.authcard:has(#rg:not([hidden]),#fp:not([hidden])) .emblem,#rg .sub{display:none}
 @media(max-height:760px){.authcard{padding-block:.75rem .7rem}.emblem{display:none}.authcard h1{font-size:1.4rem}.fld{margin-bottom:.4rem}.authcard input{height:2.3rem}.authbtn{height:2.4rem}}
 @media(max-width:860px){
 .lgnpage{--cw:100%;grid-template-columns:minmax(0,1fr);align-content:safe center;gap:.75rem;height:auto}
@@ -166,6 +170,7 @@
     <div class="authcard" id="authcard">
         <div class="emblem"><img src="assets/img/logo.png" alt="" onerror="this.remove()"></div>
         <p id="lerr" class="authalert" role="alert" aria-live="polite"></p>
+        <p id="lok" class="authalert ok" role="status"></p>
 
         <form id="lf" novalidate>
             <h1 data-t>Welcome to Bella Vista</h1>
@@ -175,6 +180,7 @@
                 <input type="email" name="email" autocomplete="username" required data-req="Enter your email address"><small class="fe"></small></label>
             <label class="fld"><span class="lb"><span data-t>Password</span><b class="req" aria-hidden="true">*</b></span>
                 <span class="pw" data-pw><input type="password" name="pass" autocomplete="current-password" required data-req="Enter your password"></span><small class="fe"></small></label>
+            <p class="forgot"><a href="#forgot" data-go="forgot" data-t>Forgot password?</a></p>
             <button class="authbtn" data-t>Log in</button>
             <p class="swap"><span>Don't have an account yet?</span> <a href="#register" data-go="register" data-t>Create an account</a></p>
         </form>
@@ -192,12 +198,36 @@
             <label class="fld"><span class="lb"><span data-t>Email</span><b class="req" aria-hidden="true">*</b></span>
                 <input type="email" name="email" autocomplete="email" required data-req="Enter your email address"><small class="fe"></small></label>
             <label class="fld"><span class="lb"><span data-t>Mobile number</span><b class="req" aria-hidden="true">*</b></span>
-                <input type="tel" name="phone" autocomplete="tel" inputmode="numeric" maxlength="11" pattern="\d{11}" placeholder="11-digit mobile number" required data-req="Enter your mobile number"><small class="fe"></small></label>
-            <label class="fld"><span class="lb"><span data-t>Password</span><b class="req" aria-hidden="true">*</b><small class="hint">At least 8 characters</small></span>
-                <span class="pw" data-pw><input type="password" name="pass" autocomplete="new-password" minlength="8" data-min="8" required data-req="Create a password"></span><small class="fe"></small></label>
+                <input type="tel" name="phone" autocomplete="tel" inputmode="numeric" maxlength="11" pattern="09\d{9}" placeholder="09XXXXXXXXX" required data-req="Enter your mobile number"><small class="fe"></small></label>
+            <div class="row2">
+                <label class="fld"><span class="lb"><span data-t>Password</span><b class="req" aria-hidden="true">*</b></span>
+                    <span class="pw" data-pw><input type="password" name="pass" autocomplete="new-password" data-strong required data-req="Create a password"></span><small class="fe"></small></label>
+                <label class="fld"><span class="lb"><span data-t>Confirm password</span><b class="req" aria-hidden="true">*</b></span>
+                    <span class="pw" data-pw><input type="password" name="pass2" autocomplete="new-password" data-match="pass" required data-req="Confirm your password"></span><small class="fe"></small></label>
+            </div>
+            <p class="pwrule">Password must be 8+ characters long with an uppercase letter, a number and a symbol</p>
             <input type="hidden" name="name">
             <button class="authbtn" data-t>Create an account</button>
             <p class="swap"><span>Already have an account?</span> <a href="#" data-go="login">Back to Log in</a></p>
+        </form>
+
+        <form id="fp" novalidate hidden>
+            <h1 data-t>Reset password</h1>
+            <p class="sub">Enter the name and email on your account.</p>
+            <p class="note"><b class="req" aria-hidden="true">*</b> <span data-t>Required field</span></p>
+            <label class="fld"><span class="lb"><span data-t>Full name</span><b class="req" aria-hidden="true">*</b></span>
+                <input name="fullname" autocomplete="name" maxlength="121" required data-req="Enter your full name"><small class="fe"></small></label>
+            <label class="fld"><span class="lb"><span data-t>Email</span><b class="req" aria-hidden="true">*</b></span>
+                <input type="email" name="email" autocomplete="email" required data-req="Enter your registered email address"><small class="fe"></small></label>
+            <div class="row2">
+                <label class="fld"><span class="lb"><span data-t>New password</span><b class="req" aria-hidden="true">*</b></span>
+                    <span class="pw" data-pw><input type="password" name="pass" autocomplete="new-password" data-strong required data-req="Create a password"></span><small class="fe"></small></label>
+                <label class="fld"><span class="lb"><span data-t>Confirm password</span><b class="req" aria-hidden="true">*</b></span>
+                    <span class="pw" data-pw><input type="password" name="pass2" autocomplete="new-password" data-match="pass" required data-req="Confirm your password"></span><small class="fe"></small></label>
+            </div>
+            <p class="pwrule">Password must be 8+ characters long with an uppercase letter, a number and a symbol</p>
+            <button class="authbtn" data-t>Reset password</button>
+            <p class="swap"><a href="#" data-go="login">Back to Log in</a></p>
         </form>
     </div>
     </div>
@@ -205,7 +235,7 @@
 <script>
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const lf = $('#lf'), rg = $('#rg'), card = $('#authcard'), err = $('#lerr'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lf = $('#lf'), rg = $('#rg'), fp = $('#fp'), ok = $('#lok'), card = $('#authcard'), err = $('#lerr'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* show / hide password */
   const BTN = '<button type="button" class="pwt" aria-label="Show password" aria-pressed="false"><svg class="eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eyeoff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>';
   $$('[data-pw]').forEach(w => w.insertAdjacentHTML('beforeend', BTN));
@@ -220,14 +250,16 @@
   const tidy = i => { /* trim; collapse inner spaces in names; passwords are never altered */
     if (i.closest('[data-pw]')) return i.value;
     const v = i.value.trim(); return isNm(i) ? v.replace(/\s+/g, ' ') : v };
+  const STRONG = /^(?=.*\p{Lu})(?=.*\d)(?=.*[^\p{L}\p{N}\s]).{8,}$/u;
   const check = i => {
     const v = tidy(i), n = [...v].length; let m = '';
     if (i.required && !v) m = i.dataset.req || 'This field is required';
     else if (isNm(i) && n > MAX) m = 'Use ' + MAX + ' characters or fewer';
     else if (isNm(i) && !NAME.test(v)) m = 'Use letters, spaces, apostrophes and hyphens only';
     else if (i.name === 'email' && !mail.test(v)) m = 'Enter a valid email address, like name@example.com';
-    else if (i.name === 'phone' && !/^\d{11}$/.test(v)) m = 'Enter your 11-digit mobile number';
-    else if (i.dataset.min && n < +i.dataset.min) m = 'Use at least ' + i.dataset.min + ' characters';
+    else if (i.name === 'phone' && !/^09\d{9}$/.test(v)) m = 'Enter an 11-digit mobile number starting with 09';
+    else if ('strong' in i.dataset && !STRONG.test(v)) m = 'Use 8+ characters with an uppercase letter, a number and a symbol';
+    else if (i.dataset.match && v !== i.form.elements[i.dataset.match].value) m = 'Passwords do not match';
     const l = i.closest('label'); l.classList.toggle('bad', !!m); l.classList.toggle('good', !m && !!v);
     i.setAttribute('aria-invalid', !!m); $('.fe', l).textContent = m; return !m
   };
@@ -235,25 +267,26 @@
     i.addEventListener('blur', () => { i.value = tidy(i); if (i.value) check(i) });
     i.addEventListener('input', () => {
       if (i.name === 'phone') i.value = i.value.replace(/\D/g, '').slice(0, 11); /* digits only, max 11 */
-      const c = i.closest('label').classList; if (c.contains('bad') || c.contains('good')) check(i) })
+      const c = i.closest('label').classList; if (c.contains('bad') || c.contains('good')) check(i);
+      const again = i.name === 'pass' && i.form.elements.pass2; if (again && again.value) check(again) })
   });
   const busy = (f, on) => { const b = $('.authbtn', f); b.classList.toggle('busy', on); b.disabled = on; f.setAttribute('aria-busy', on) };
   const shake = () => { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake') };
   /* runs before app.js: validates, and builds the combined "name" that app.js / the API still use */
   document.addEventListener('submit', e => {
-    const f = e.target; if (f !== lf && f !== rg) return;
+    const f = e.target; if (f !== lf && f !== rg && f !== fp) return;
     $$('input[required]', f).forEach(i => { i.value = tidy(i) }); /* trim before validating / sending */
     if (f === rg) f.elements.name.value = (f.first_name.value.trim() + ' ' + f.last_name.value.trim()).trim();
     const bad = $$('input[required]', f).filter(i => !check(i));
     if (bad.length) { e.preventDefault(); e.stopPropagation(); err.textContent = ''; bad[0].focus(); shake(); return }
-    err.textContent = ''; busy(f, true); setTimeout(() => busy(f, false), 15000)
+    err.textContent = ok.textContent = ''; busy(f, true); setTimeout(() => busy(f, false), 15000)
   }, true);
-  new MutationObserver(() => { if (err.textContent) { busy(lf, false); busy(rg, false); shake() } }).observe(err, { childList: true, characterData: true, subtree: true });
-  /* smooth switch between Log in and Create an account */
+  new MutationObserver(() => { if (err.textContent) { busy(lf, false); busy(rg, false); busy(fp, false); shake() } }).observe(err, { childList: true, characterData: true, subtree: true });
+  /* smooth switch between Log in, Create an account and Reset password */
   let cur = lf;
   const swap = (name, fx = true) => {
-    const to = name === 'register' ? rg : lf; if (to === cur) return;
-    const from = cur, h0 = card.offsetHeight; cur = to; err.textContent = '';
+    const to = { register: rg, forgot: fp }[name] || lf; if (to === cur) return;
+    const from = cur, h0 = card.offsetHeight; cur = to; err.textContent = ok.textContent = '';
     const finish = () => {
       from.hidden = true; from.classList.remove('out'); to.hidden = false;
       if (fx && !rm) {
@@ -261,14 +294,20 @@
         card.style.height = h0 + 'px'; void card.offsetHeight; card.style.height = h1 + 'px';
         to.classList.add('inn'); setTimeout(() => { card.style.height = ''; to.classList.remove('inn') }, 480)
       }
-      history.replaceState(null, '', name === 'register' ? '#register' : location.pathname + location.search);
+      history.replaceState(null, '', to === lf ? location.pathname + location.search : '#' + name);
       if (fx) { const f = $('input', to); if (f) f.focus({ preventScroll: true }) }
     };
     if (rm || !fx) finish(); else { from.classList.add('out'); setTimeout(finish, 200) }
   };
   $$('[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); swap(a.dataset.go) }));
-  addEventListener('hashchange', () => swap(location.hash === '#register' ? 'register' : 'login'));
-  if (location.hash === '#register') swap('register', false);
+  addEventListener('hashchange', () => swap(location.hash.slice(1)));
+  if (location.hash) swap(location.hash.slice(1), false);
+  /* app.js fires this once the server has saved the new password */
+  fp.addEventListener('pwreset', () => {
+    busy(fp, false); fp.reset();
+    $$('label', fp).forEach(l => { l.classList.remove('bad', 'good'); $('.fe', l).textContent = '' });
+    swap('login'); ok.textContent = 'Password updated. Log in with your new password.'
+  });
   /* pull-cord lamp: the card exists only while the lamp is lit */
   const scene = $('.lgnpage'), cord = $('#cord');
   let lit = false;

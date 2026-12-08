@@ -2,6 +2,11 @@
 require 'config.php';
 $a=$_POST['a']??'';
 function P($k){return trim($_POST[$k]??'');}
+/* guest passwords: 8+ characters with an uppercase letter, a number and a symbol, typed the same twice */
+function checkNewPass($pw,$pw2){
+ if(!preg_match('/^(?=.*\p{Lu})(?=.*\d)(?=.*[^\p{L}\p{N}\s]).{8,}$/u',$pw))j(['error'=>'The password needs 8+ characters with an uppercase letter, a number and a symbol'],422);
+ if($pw!==$pw2)j(['error'=>'Passwords do not match'],422);
+}
 function guest($pdo){if(empty($_SESSION['gid']))return false;$s=$pdo->prepare('SELECT * FROM guests WHERE id=?');$s->execute([$_SESSION['gid']]);return $s->fetch();}
 /* the signed-in staff account, read fresh from the database on every call, so a deactivated, deleted or demoted account loses access at once; false when nobody valid is signed in */
 function adminRow($pdo){
@@ -156,6 +161,7 @@ case 'pay':
  $s=$pdo->prepare('SELECT COUNT(*) c FROM payments WHERE reservation_id=? AND status="pending"');$s->execute([$r['id']]);
  if($s->fetch()['c'])j(['error'=>'Your payment is already waiting to be verified'],422);
  if(!P('ref_no')||(float)P('amount')<=0)j(['error'=>'Enter the payment reference number and amount paid'],422);
+ if(mb_strlen(P('ref_no'))<10||mb_strlen(P('ref_no'))>20)j(['error'=>'The payment reference number must be 10 to 20 characters'],422);
  $f=$_FILES['proof']??null;
  if(!$f||$f['error']||$f['size']>3000000||!preg_match('/\.(png|jpe?g)$/i',$f['name'])||!($i=@getimagesize($f['tmp_name']))||!in_array($i[2],[IMAGETYPE_JPEG,IMAGETYPE_PNG],true))j(['error'=>'Upload a PNG or JPG/JPEG image under 3 MB'],422);
  $fn=bin2hex(random_bytes(12)).image_type_to_extension($i[2]);
@@ -209,8 +215,8 @@ case 'register':
  if(mb_strlen($fn)>60||mb_strlen($ln)>60)j(['error'=>'First and last name can be up to 60 characters each'],422);
  if(!preg_match($nameRe,$fn)||!preg_match($nameRe,$ln))j(['error'=>'Names can only contain letters, spaces, apostrophes and hyphens'],422);
  if(!filter_var(P('email'),FILTER_VALIDATE_EMAIL))j(['error'=>'That email address is not valid'],422);
- if(!preg_match('/^\d{11}$/',$ph))j(['error'=>'Mobile number must be exactly 11 digits'],422);
- if(mb_strlen($pw)<8)j(['error'=>'The password needs at least 8 characters'],422);
+ if(!preg_match('/^09\d{9}$/',$ph))j(['error'=>'Mobile number must be 11 digits starting with 09'],422);
+ checkNewPass($pw,$_POST['pass2']??'');
  $s=$pdo->prepare('SELECT id,pass FROM guests WHERE email=?');$s->execute([P('email')]);$old=$s->fetch();
  if($old&&$old['pass'])j(['error'=>'That email is already registered'],409);
  if($old){ /* a walk-in guest the hotel already recorded with this email: attach the new login to that record so points carry over */
@@ -222,6 +228,22 @@ case 'glogin':
  $s=$pdo->prepare('SELECT * FROM guests WHERE email=?');$s->execute([P('email')]);$u=$s->fetch();
  if(!$u||!$u['pass']||!password_verify($_POST['pass']??'',$u['pass']))j(['error'=>'Wrong email or password'],401);
  session_regenerate_id(true);$_SESSION['gid']=$u['id'];j(['ok'=>1]);
+case 'forgot': /* reset by full name + registered email. Not proof of ownership: add an emailed code before going live */
+ $pw=$_POST['pass']??'';
+ checkNewPass($pw,$_POST['pass2']??'');
+ $norm=function($v){return mb_strtolower(trim((string)preg_replace('/\s+/u',' ',(string)$v)));};
+ /* at most 5 wrong tries per email every 15 minutes */
+ $tf=sys_get_temp_dir().'/bv_reset_'.sha1($norm(P('email')));
+ $tries=array_filter(is_file($tf)?(array)json_decode(file_get_contents($tf),true):[],function($at){return $at>time()-900;});
+ if(count($tries)>=5)j(['error'=>'Too many attempts. Try again in 15 minutes.'],429);
+ $s=$pdo->prepare('SELECT id,name,pass FROM guests WHERE email=?');$s->execute([P('email')]);$u=$s->fetch();
+ if(!$u||!$u['pass']||$norm($u['name'])!==$norm(P('fullname'))){
+  $tries[]=time();file_put_contents($tf,json_encode(array_values($tries)),LOCK_EX);
+  j(['error'=>'Those details do not match an account'],422);}
+ $pdo->prepare('UPDATE guests SET pass=? WHERE id=?')->execute([password_hash($pw,PASSWORD_DEFAULT),$u['id']]);
+ notify($pdo,$u['id'],'Your password was reset. If this was not you, contact the hotel.');
+ if(is_file($tf))unlink($tf);
+ j(['ok'=>1]);
 case 'glogout':unset($_SESSION['gid']);j(['ok'=>1]);
 case 'profile':
  $g=guest($pdo);if(!$g)j(['error'=>'Please log in'],401);

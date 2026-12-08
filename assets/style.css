@@ -2368,6 +2368,9 @@ dialog { border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--ln)); borde
 dialog[open] { animation: dlgin .4s var(--ease) }
 dialog::backdrop { background: rgba(6, 20, 11, .62); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px) }
 @keyframes dlgin { from { opacity: 0; transform: translateY(16px) scale(.97) } to { opacity: 1; transform: none } }
+/* the page-load delays below must not apply to popups, or they show, vanish, then fade in */
+body:not(.admbody) > dialog[open] { animation-delay: 0s }
+#tc.need { border: 3px solid var(--err) }
 th { font-weight: 600; letter-spacing: .03em }
 thead th { border-bottom: 2px solid color-mix(in srgb, var(--gold-lo) 55%, var(--ln)) }
 summary { color: var(--acc-tx) }

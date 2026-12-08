@@ -33,10 +33,10 @@ $rooms = $pdo->query('SELECT id,name,type,rate,base_cap,max_cap,image FROM rooms
     <div class="mrgrid">
         <form id="mr" class="card mrform" novalidate autocomplete="off" data-rooms='<?= htmlspecialchars(json_encode($rooms), ENT_QUOTES) ?>'>
             <h2 data-t>Reservation information</h2>
-            <label class="full"><span data-t>Accommodation / Room</span><select name="room" required></select></label>
-            <label><span data-t>Check-in</span><input type="date" name="ci" required></label>
-            <label><span data-t>Check-out</span><input type="date" name="co" required></label>
-            <label class="full"><span data-t>Number of guests</span><input type="number" name="pax" min="1" max="40" value="2" required></label>
+            <label class="full"><span><span data-t>Accommodation / Room</span> <span class="err">*</span></span><select name="room" required></select></label>
+            <label><span><span data-t>Check-in</span> <span class="err">*</span></span><input type="date" name="ci" required></label>
+            <label><span><span data-t>Check-out</span> <span class="err">*</span></span><input type="date" name="co" required></label>
+            <label class="full"><span><span data-t>Number of guests</span> <span class="err">*</span></span><input type="number" name="pax" min="1" max="40" value="2" required></label>
             <details class="full vbox" id="vbox">
                 <summary data-t>Have a voucher? (optional)</summary>
                 <div class="vgrid">
@@ -45,7 +45,7 @@ $rooms = $pdo->query('SELECT id,name,type,rate,base_cap,max_cap,image FROM rooms
                 </div>
                 <p id="vmsg" class="mu" aria-live="polite"></p>
             </details>
-            <label class="chk full"><input type="checkbox" name="agree" id="agree" value="1" aria-required="true"><span><span data-t>I agree to the</span> <a href="#" id="tcLink" data-t>terms and conditions</a> *</span></label>
+            <label class="chk full"><input type="checkbox" name="agree" id="agree" value="1" aria-required="true"><span><span data-t>I agree to the</span> <a href="#" id="tcLink" data-t>terms and conditions</a> <span class="err">*</span></span></label>
             <p id="smsg" class="err full" aria-live="polite"></p>
             <button class="btn full" id="reserveBtn" type="submit" data-t>Continue to payment</button>
         </form>

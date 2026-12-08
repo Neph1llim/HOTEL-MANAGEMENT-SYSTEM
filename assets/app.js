@@ -87,6 +87,8 @@ const TL = {
     "Mag-upload ng PNG o JPG/JPEG na wala pang 3 MB",
   "Enter the payment reference number and amount paid":
     "Ilagay ang reference number at halagang binayad",
+  "The payment reference number must be 10 to 20 characters":
+    "Ang reference number ng bayad ay dapat 10 hanggang 20 character",
   "View my reservations": "Tingnan ang aking mga reserbasyon",
   "Have a voucher? (optional)": "May voucher? (opsyonal)",
   "← Back to Check availability": "← Bumalik sa Check availability",
@@ -340,6 +342,11 @@ Object.assign(TL, {
   Refund: "Refund", Alert: "Babala", Points: "Puntos", Reward: "premyo", Booking: "Reserbasyon", Update: "Update"
 });
 Object.assign(TL, { Regular: "Regular", "Family Room": "Family Room", Legends: "Mga Palatandaan" });
+Object.assign(TL, {
+  "No rooms available": "Walang available na kwarto",
+  "Your selected room is no longer available. Please check the new room before continuing.":
+    "Hindi na available ang napili ninyong kwarto. Tingnan muna ang bagong kwarto bago magpatuloy.",
+});
 let lang = localStorage.lang || 'en';
 const t = s => {
   if (lang != 'tl') return s; let m = /^(\d+) photographs$/.exec(s); if (m) return `${m[1]} na larawan`;
@@ -478,6 +485,11 @@ document.addEventListener("submit", async (e) => {
     out.textContent = t("Enter the payment reference number and amount paid");
     return;
   }
+  const len = f.ref_no.value.trim().length;
+  if (len < 10 || len > 20) {
+    out.textContent = t("The payment reference number must be 10 to 20 characters");
+    return;
+  }
   const m = proofErr(f.proof.files[0]);
   if (m) {
     out.textContent = t(m);
@@ -495,6 +507,13 @@ document.addEventListener("submit", async (e) => {
     `<div class="callout ok"><b data-t>Payment submitted</b><br><span data-t>The hotel will verify your proof of payment and confirm your reservation.</span></div><p><a class="btn" href="reservations.php" data-t>View my reservations</a></p>`;
   applyLang();
   scrollTo({ top: 0, behavior: "smooth" });
+});
+Object.assign(TL, {
+  "Forgot password?": "Nakalimutan ang password?",
+  "Reset password": "I-reset ang password",
+  "Full name": "Buong pangalan",
+  "New password": "Bagong password",
+  "Confirm password": "Kumpirmahin ang password",
 });
 if ($("#lf")) {
   const go = async (f) => {
@@ -514,6 +533,13 @@ if ($("#lf")) {
   $("#rg").onsubmit = (e) => {
     e.preventDefault();
     go(e.target);
+  };
+  $("#fp").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target,
+      r = await post("forgot", Object.fromEntries(new FormData(f)));
+    if (r.error) $("#lerr").textContent = r.error;
+    else f.dispatchEvent(new Event("pwreset"));
   };
 }
 if ($("#acf")) {
@@ -1013,24 +1039,56 @@ if (mr) {
     delete d.agree;
     return d;
   };
+  /* list only the rooms free for these dates; returns true if the selected room changed */
+  let lastRoom = mr.room.value;
+  function syncRooms(s) {
+    if (!s.rooms) return false; /* invalid dates etc.: leave the list as it is */
+    const free = new Set(s.rooms.filter((x) => x.free).map((x) => +x.room.id)),
+      list = rooms.filter((r) => free.has(+r.id)),
+      before = mr.room.value,
+      want = before || lastRoom;
+    mr.room.length = 0;
+    list.forEach((r) =>
+      mr.room.add(new Option(`${r.name} · ${peso(r.rate)}`, r.id)),
+    );
+    mr.room.disabled = !list.length;
+    if (!list.length) {
+      lastRoom = want;
+      mr.room.add(new Option(t("No rooms available"), ""));
+      return before !== "";
+    }
+    const next = list.find((r) => r.id == want) || list[0];
+    mr.room.value = lastRoom = next.id;
+    if (next.id != want) {
+      mr.pax.max = next.max_cap;
+      if (!(+mr.pax.value >= 1 && +mr.pax.value <= +next.max_cap))
+        mr.pax.value = next.base_cap;
+    }
+    return mr.room.value !== before;
+  }
   async function refresh() {
     const my = ++seq,
       d = payload();
-    const [q, s] = await Promise.all([post("quote", d), post("search", d)]);
+    let [q, s] = await Promise.all([post("quote", d), post("search", d)]);
     if (my != seq) return;
-    /* rooms that are full for these dates are flagged in the dropdown */
-    if (!s.error)
-      s.rooms.forEach((x) => {
-        const o = [...mr.room.options].find((o) => o.value == x.room.id);
-        if (o) {
-          const base = `${x.room.name} · ${peso(x.room.rate)}`;
-          o.disabled = !x.free && x.room.id != mr.room.value;
-          o.textContent = x.free ? base : `${base} (${t("Unavailable")})`;
-        }
-      });
+    if (syncRooms(s)) {
+      q = await post("quote", payload()); /* price the newly selected room */
+      if (my != seq) return;
+    }
     const r = byId(mr.room.value),
       code = mr.voucher.value.trim(),
       im = $("#sumimg");
+    if (!r) {
+      ok = false;
+      why = s.error || "No rooms are available for these dates. Please try other dates.";
+      im.hidden = true;
+      sum.innerHTML = "";
+      vnote({}, ""); /* clears the voucher message */
+      $("#smsg").textContent = t(why);
+      $("#reserveBtn").dataset.en = "Continue to payment";
+      applyLang();
+      return;
+    }
     im.hidden = false;
     im.innerHTML = `<span>${esc(r.name)}</span><img src="${roomImagePath(r.name, r.type, r.image)}" alt="${esc(r.name)}" loading="lazy" onerror="this.remove()">`;
     ok = false;
@@ -1131,6 +1189,13 @@ if (mr) {
     e.preventDefault();
     $("#tc").showModal();
   };
+  /* ticking the box opens the terms first; "I agree" is what checks it */
+  $("#agree").onclick = (e) => {
+    if (!e.target.checked) return; /* unticking needs no popup */
+    e.preventDefault();
+    $("#tc").showModal();
+  };
+  $("#tc").onclose = () => $("#tc").classList.remove("need");
   $("#cancelTc").onclick = () => $("#tc").close();
   $("#tcAgree").onclick = () => {
     $("#agree").checked = true;
@@ -1139,8 +1204,8 @@ if (mr) {
   mr.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!$("#agree").checked) {
-      alert(t("Please accept the Terms & Conditions"));
-      $("#agree").focus();
+      $("#tc").classList.add("need"); /* red border: terms not accepted yet */
+      $("#tc").showModal();
       return;
     } /* stays on this page */
     if (!ME) {
@@ -1149,9 +1214,16 @@ if (mr) {
         encodeURIComponent("make-reservation.php" + location.search);
       return;
     }
+    const chosen = mr.room.value;
     await refresh();
-    if (!ok) {
-      alert(t(why || "Invalid dates"));
+    if (!ok || mr.room.value != chosen) {
+      alert(
+        t(
+          !ok
+            ? why || "Invalid dates"
+            : "Your selected room is no longer available. Please check the new room before continuing.",
+        ),
+      );
       return;
     }
     const b = $("#reserveBtn");
