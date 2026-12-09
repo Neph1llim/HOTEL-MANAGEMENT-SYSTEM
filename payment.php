@@ -25,8 +25,8 @@ include 'head.php'; ?>
 <section class="flowhero">
     <div class="wrap">
         <p class="steps"><span data-t>1 Reservation</span><span>›</span><b data-t>2 Payment</b></p>
-        <h1 data-t>Secure your reservation request.</h1>
-        <p data-t>Pay the 50% downpayment, then upload your proof of payment so the hotel can verify it.</p>
+        <h1<?= scdt($pdo, 'payment_title', 'Secure your reservation request.') ?>><?= scx($pdo, 'payment_title', 'Secure your reservation request.') ?></h1>
+        <p<?= scdt($pdo, 'payment_intro', 'Pay the 50% downpayment, then upload your proof of payment so the hotel can verify it.') ?>><?= scp($pdo, 'payment_intro', 'Pay the 50% downpayment, then upload your proof of payment so the hotel can verify it.') ?></p>
     </div>
 </section>
 <section class="wrap flowbody narrowflow">
@@ -47,7 +47,7 @@ include 'head.php'; ?>
         <?php endif; ?>
         <div class="paygrid full">
             <div class="qrbox">
-                <img class="qr" src="assets/img/payment-qr.png" alt="Hotel payment QR code (add it at assets/img/payment-qr.png)">
+                <img class="qr" src="<?= scurl($pdo, 'payment_qr', 'assets/img/payment-qr.png') ?>" alt="Hotel payment QR code">
                 <p class="mu"><small data-t>Scan with GCash or your banking app.</small></p>
             </div>
             <div class="callouts">

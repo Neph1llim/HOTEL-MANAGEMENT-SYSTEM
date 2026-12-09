@@ -3385,3 +3385,42 @@ html[lang=tl] .top nav { gap: .3rem 1.1rem }
 #bf label:has([name=voucher]) { grid-column: auto; min-width: 0; max-width: 100% }
 #bf select[name=voucher] { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis }
 #vnote { overflow-wrap: anywhere }
+
+/* ---- Admin > Website content: text and image fields grouped by page ---- */
+.wc-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: .2rem 0 .4rem }
+.wc-nav a { padding: .3rem .85rem; border: 1px solid var(--ln); border-radius: 999px; background: var(--sf); color: var(--tx); font-size: .88rem; font-weight: 500; text-decoration: none; transition: border-color .2s ease, background-color .2s ease }
+.wc-nav a:hover { border-color: var(--gold-lo); background: color-mix(in srgb, var(--gold) 16%, var(--sf)) }
+.wc-nav a:empty { display: none }
+.wc-sec { scroll-margin-top: 1rem }
+.wc-hint { margin: -.3rem 0 .7rem }
+.wc-panel { padding: 1rem }
+.wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem 1.2rem; align-items: start }
+.wc-grid + .wc-grid { margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px dashed var(--ln) }
+.wc-grid.imgs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)) }
+.wc-f { display: grid; gap: .4rem; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--ln); border-radius: 12px; background: color-mix(in srgb, var(--bg) 55%, var(--sf)); transition: border-color .25s ease, box-shadow .25s ease }
+.wc-f.wide { grid-column: 1 / -1 }
+.wc-f.dirty { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, .18) }
+.wc-fh { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem }
+.wc-fh label { font-weight: 600; font-size: .92rem }
+.wc-st { flex: none; padding: .05rem .5rem; border: 1px solid var(--ln); border-radius: 99px; color: var(--mu); font-size: .72rem; font-weight: 600; letter-spacing: .02em }
+.wc-st.custom { color: var(--ok); border-color: currentColor }
+.wc-st.dirty { color: var(--acc-tx); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 20%, transparent) }
+.wc-f input[type=text], .wc-f input[type=email], .wc-f textarea { width: 100%; min-width: 0; padding: .55rem .7rem; font: inherit; color: var(--tx) }
+.wc-f textarea { min-height: 5rem; resize: vertical; line-height: 1.5 }
+.wc-cnt { text-align: right; margin-top: -.15rem }
+.wc-fm { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem .8rem }
+.wc-fm .btn { margin-left: auto }
+.wc-by { min-width: 0; overflow-wrap: anywhere }
+.wc-by:empty { display: none }
+.wc-prev { position: relative; display: grid; place-items: center; min-height: 9rem; max-height: 12rem; border: 1px solid var(--ln); border-radius: 10px; overflow: hidden; background: repeating-conic-gradient(color-mix(in srgb, var(--ln) 55%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px, var(--sf) }
+.wc-prev img { display: block; width: 100%; max-height: 12rem; object-fit: contain }
+.wc-prev img[hidden], .wc-noimg[hidden] { display: none }
+.wc-noimg { padding: 1rem; color: var(--mu); font-size: .85rem }
+.wc-ia { display: flex; gap: .5rem; flex-wrap: wrap }
+.wc-f[aria-busy=true] .wc-prev { opacity: .55 }
+.wc-save { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.4rem; padding: .7rem 1rem; border: 1px solid var(--ln); border-radius: 12px; background: var(--sf); box-shadow: 0 -10px 24px -18px rgba(10, 34, 20, .55) }
+.wc-save .btn { min-width: 9rem }
+@media (max-width: 560px) {
+    .wc-grid, .wc-grid.imgs { grid-template-columns: 1fr }
+    .wc-save { flex-direction: column; align-items: stretch; text-align: center }
+}

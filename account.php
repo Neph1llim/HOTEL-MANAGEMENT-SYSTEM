@@ -2,9 +2,9 @@
 $bodyClass = 'flow';
 include 'head.php'; ?>
 <section class="wrap profilewrap">
-    <h1 class="bigtitle" data-t>My profile.</h1>
+    <h1 class="bigtitle"<?= scdt($pdo, 'account_title', 'My profile.') ?>><?= scx($pdo, 'account_title', 'My profile.') ?></h1>
     <form id="acf" class="card profilecard" novalidate>
-        <h2 data-t>Customer profile</h2>
+        <h2<?= scdt($pdo, 'account_heading', 'Customer profile') ?>><?= scx($pdo, 'account_heading', 'Customer profile') ?></h2>
         <p class="full mu"><small><b class="req" aria-hidden="true">*</b> <span data-t>Required field</span></small></p>
         <label><span><span>First name</span><b class="req" aria-hidden="true">*</b></span><input name="first_name" autocomplete="given-name" maxlength="50" required data-req="Enter your first name"><small class="fe"></small></label>
         <label><span><span>Last name</span><b class="req" aria-hidden="true">*</b></span><input name="last_name" autocomplete="family-name" maxlength="50" required data-req="Enter your last name"><small class="fe"></small></label>

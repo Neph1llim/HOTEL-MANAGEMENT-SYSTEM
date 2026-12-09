@@ -1,4 +1,10 @@
-<!doctype html>
+<?php
+/* editable content helpers live in config.php: load it for pages (login, reserve, reservations) that include this file first */
+if (!function_exists('scurl')) require_once __DIR__ . '/config.php';
+/* editable logo and favicon (Admin > Website content); the favicon keeps its /HOTEL-MANAGEMENT-SYSTEM/ folder and ?v=2 */
+$bvFav  = scurl($pdo, 'favicon', 'assets/img/favicon.png');
+$bvType = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp'][strtolower(pathinfo($bvFav, PATHINFO_EXTENSION))] ?? 'image/png';
+?><!doctype html>
 <html lang="en" data-theme="light">
 
 <head>
@@ -15,7 +21,7 @@
         rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&text=0123456789&display=swap"
         rel="stylesheet">
-    <link rel="icon" type="image/png" sizes="32x32" href="/HOTEL-MANAGEMENT-SYSTEM/assets/img/favicon.png?v=2">
+    <link rel="icon" type="<?= $bvType ?>" sizes="32x32" href="/HOTEL-MANAGEMENT-SYSTEM/<?= $bvFav ?>?v=2">
     <link rel="apple-touch-icon" href="/HOTEL-MANAGEMENT-SYSTEM/assets/img/apple-touch-icon.png?v=2">
     <link rel="stylesheet" href="assets/style.css">
     <style>
@@ -29,7 +35,7 @@
 </head>
 
 <body<?= isset($bodyClass) ? ' class="' . $bodyClass . '"' : '' ?>>
-    <header class="top"><a class="brand" href="index.php"><img src="assets/img/logo.png" alt="" width="52" height="46"><span>Bella Vista<small>Hotel &amp; Events Place</small></span></a>
+    <header class="top"><a class="brand" href="index.php"><img src="<?= scurl($pdo, 'logo', 'assets/img/logo.png') ?>" alt="" width="52" height="46"><span>Bella Vista<small>Hotel &amp; Events Place</small></span></a>
         <nav><a href="index.php" data-t>Home</a><a href="gallery.php" data-t>Gallery</a><a href="policies.php" data-t>Policies</a><a href="rooms.php" data-t>Rooms</a><a href="reserve.php"
                 data-t>Book now</a><a href="rewards.php" data-t>Rewards</a></nav>
         <div class="tools"><button id="lang" aria-label="Language">TL</button><button id="theme"

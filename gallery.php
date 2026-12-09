@@ -5,6 +5,9 @@ include 'head.php';
 /*
  * Gallery images are mapped to verified files in assets/img/.
  * Exact duplicate photographs are intentionally shown only once.
+ * Editable in Admin > Website content: the page title and intro, and each photo's image, title and caption
+ * (keys gallery_title, gallery_intro, gallery_img_N, gallery_img_N_title, gallery_img_N_caption).
+ * The file, title and description below are the defaults, shown until a super admin edits them.
  */
 $galleryImages = [
     [
@@ -86,8 +89,8 @@ $galleryImages = [
     <section class="gallery-hero" aria-labelledby="gallery-title">
         <div class="gallery-hero__inner">
             <p class="gallery-eyebrow">Bella Vista Hotel &amp; Events Place</p>
-            <h1 id="gallery-title" data-t>Our Gallery</h1>
-            <p data-t>Take a closer look at our rooms, gathering spaces, and hotel surroundings. We look forward to welcoming you to Bella Vista.</p>
+            <h1 id="gallery-title"<?= scdt($pdo, 'gallery_title', 'Our Gallery') ?>><?= scx($pdo, 'gallery_title', 'Our Gallery') ?></h1>
+            <p<?= scdt($pdo, 'gallery_intro', 'Take a closer look at our rooms, gathering spaces, and hotel surroundings. We look forward to welcoming you to Bella Vista.') ?>><?= scp($pdo, 'gallery_intro', 'Take a closer look at our rooms, gathering spaces, and hotel surroundings. We look forward to welcoming you to Bella Vista.') ?></p>
         </div>
     </section>
 
@@ -101,20 +104,23 @@ $galleryImages = [
         <p class="gallery-count" data-t><?= count($galleryImages) ?> photographs</p>
 
         <div class="gallery-grid" id="gallery-grid">
-            <?php foreach ($galleryImages as $index => $image): ?>
+            <?php foreach ($galleryImages as $index => $image):
+                $n = $index + 1;
+                $gTitle = sc($pdo, "gallery_img_{$n}_title", $image['title']);
+                $gAlt = $gTitle === $image['title'] ? $image['alt'] : $gTitle; ?>
                 <article class="gallery-card" data-category="<?= htmlspecialchars($image['category'], ENT_QUOTES, 'UTF-8') ?>">
                     <button class="gallery-card__open" type="button" data-gallery-index="<?= $index ?>"
-                        aria-label="View <?= htmlspecialchars($image['title'], ENT_QUOTES, 'UTF-8') ?>">
+                        aria-label="View <?= htmlspecialchars($gTitle, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="gallery-card__photo">
-                            <img src="<?= htmlspecialchars($image['file'], ENT_QUOTES, 'UTF-8') ?>"
-                                alt="<?= htmlspecialchars($image['alt'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+                            <img src="<?= scurl($pdo, "gallery_img_$n", $image['file']) ?>"
+                                alt="<?= htmlspecialchars($gAlt, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
                             <span class="gallery-card__view" aria-hidden="true"><span data-t>View photo</span> <span>↗</span></span>
                         </span>
                     </button>
                     <div class="gallery-card__details">
                         <p class="gallery-card__category" data-t><?= htmlspecialchars($image['categoryLabel'], ENT_QUOTES, 'UTF-8') ?></p>
-                        <h3 data-t><?= htmlspecialchars($image['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                        <p data-t><?= htmlspecialchars($image['description'], ENT_QUOTES, 'UTF-8') ?></p>
+                        <h3<?= scdt($pdo, "gallery_img_{$n}_title", $image['title']) ?>><?= htmlspecialchars($gTitle, ENT_QUOTES, 'UTF-8') ?></h3>
+                        <p<?= scdt($pdo, "gallery_img_{$n}_caption", $image['description']) ?>><?= scp($pdo, "gallery_img_{$n}_caption", $image['description']) ?></p>
                     </div>
                 </article>
             <?php endforeach; ?>

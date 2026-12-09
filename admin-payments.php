@@ -13,6 +13,7 @@ require __DIR__ . '/admin-top.php';
                         <option value="rejected">Rejected</option>
                     </select>
                 </label>
+                <button type="button" class="btn sm ghost" id="delbtn" style="margin-left:auto">Delete records</button>
             </div>
             <style>
                 /* Bounded scroll area, scoped to this page */
@@ -52,4 +53,5 @@ require __DIR__ . '/admin-top.php';
                     if(box&&f) f.addEventListener('change',function(){box.scrollTop=0;});
                 })();
             </script>
+<?php $delTarget = 'payments'; require __DIR__ . '/admin-delete-dialog.php'; ?>
 <?php require __DIR__ . '/admin-bottom.php'; ?>

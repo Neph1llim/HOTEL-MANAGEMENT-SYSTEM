@@ -1,4 +1,5 @@
-<?php include 'head.php'; ?>
+<?php require 'config.php';
+include 'head.php'; ?>
 <style>
 /* availability calendar: clear, theme-proof highlight for check-in, check-out and every night in between */
 #cal .day.inr { background: color-mix(in srgb, #D4AF37 32%, var(--sf)); border-color: #D4AF37; color: var(--tx) }
@@ -58,10 +59,10 @@
 </style>
 <section id="book" class="wrap">
     <div class="booktop">
-        <h1 data-t>Book your stay</h1>
+        <h1<?= scdt($pdo, 'reserve_title', 'Book your stay') ?>><?= scx($pdo, 'reserve_title', 'Book your stay') ?></h1>
         <div class="avail">
-            <h2 data-t>Check availability</h2>
-            <p class="mu"><span data-t>Check-in</span> 2:00 PM &middot; <span data-t>Check-out</span> 12:00 NN</p>
+            <h2<?= scdt($pdo, 'reserve_subtitle', 'Check availability') ?>><?= scx($pdo, 'reserve_subtitle', 'Check availability') ?></h2>
+            <p class="mu"><span data-t>Check-in</span> <?= scx($pdo, 'checkin_time', '2:00 PM') ?> &middot; <span data-t>Check-out</span> <?= scx($pdo, 'checkout_time', '12:00 NN') ?></p>
         </div>
         <label class="roomsel"><span data-t>Room</span><select id="croom" aria-label="Room">
                 <option value="" data-t>All rooms (rooms free)</option>

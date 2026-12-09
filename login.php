@@ -1,4 +1,5 @@
-<?php include 'head.php'; ?>
+<?php require 'config.php';
+include 'head.php'; ?>
 <style>
 .lgnpage{--c-bg:#F5F2EB;--c-in:#fff;--c-tx:#0A2214;--c-mu:#4E6556;--c-ln:#DDD5C0;--c-err:#A64B3C;--c-ok:#2B6E47;--c-gtx:#86640F;
   --lp-h:calc(100vh - 13rem);box-sizing:border-box;position:relative;overflow-x:hidden;overflow-y:auto;display:grid;grid-template-columns:auto var(--cw);justify-content:center;column-gap:var(--gap);padding:1rem;height:var(--lp-h);min-height:30rem;background:#0A2214}
@@ -168,13 +169,13 @@
     </div>
     <div class="formside" id="lpcard">
     <div class="authcard" id="authcard">
-        <div class="emblem"><img src="assets/img/logo.png" alt="" onerror="this.remove()"></div>
+        <div class="emblem"><img src="<?= scurl($pdo, 'login_logo', 'assets/img/logo.png') ?>" alt="" onerror="this.remove()"></div>
         <p id="lerr" class="authalert" role="alert" aria-live="polite"></p>
         <p id="lok" class="authalert ok" role="status"></p>
 
         <form id="lf" novalidate>
-            <h1 data-t>Welcome to Bella Vista</h1>
-            <p class="sub">Log in to manage your reservations and rewards.</p>
+            <h1<?= scdt($pdo, 'login_title', 'Welcome to Bella Vista') ?>><?= scx($pdo, 'login_title', 'Welcome to Bella Vista') ?></h1>
+            <p class="sub"><?= scx($pdo, 'login_intro', 'Log in to manage your reservations and rewards.') ?></p>
             <p class="note"><b class="req" aria-hidden="true">*</b> <span data-t>Required field</span></p>
             <label class="fld"><span class="lb"><span data-t>Email</span><b class="req" aria-hidden="true">*</b></span>
                 <input type="email" name="email" autocomplete="username" required data-req="Enter your email address"><small class="fe"></small></label>
@@ -186,7 +187,7 @@
         </form>
 
         <form id="rg" novalidate hidden>
-            <h1 data-t>Create an account</h1>
+            <h1<?= scdt($pdo, 'register_title', 'Create an account') ?>><?= scx($pdo, 'register_title', 'Create an account') ?></h1>
             <p class="sub">Join Bella Vista to book rooms and earn rewards.</p>
             <p class="note"><b class="req" aria-hidden="true">*</b> <span data-t>Required field</span></p>
             <div class="row2">
@@ -212,8 +213,8 @@
         </form>
 
         <form id="fp" novalidate hidden>
-            <h1 data-t>Reset password</h1>
-            <p class="sub">Enter the name and email on your account.</p>
+            <h1<?= scdt($pdo, 'reset_title', 'Reset password') ?>><?= scx($pdo, 'reset_title', 'Reset password') ?></h1>
+            <p class="sub"><?= scx($pdo, 'reset_intro', 'Enter the name and email on your account.') ?></p>
             <p class="note"><b class="req" aria-hidden="true">*</b> <span data-t>Required field</span></p>
             <label class="fld"><span class="lb"><span data-t>Full name</span><b class="req" aria-hidden="true">*</b></span>
                 <input name="fullname" autocomplete="name" maxlength="121" required data-req="Enter your full name"><small class="fe"></small></label>

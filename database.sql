@@ -150,7 +150,7 @@ CREATE TABLE IF NOT EXISTS minigame_claims (
 CREATE TABLE IF NOT EXISTS change_logs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     admin VARCHAR(80) NOT NULL,
-    area ENUM ('room', 'reward', 'reward_type', 'points', 'password', 'admin') NOT NULL,
+    area ENUM ('room', 'reward', 'reward_type', 'points', 'password', 'admin', 'deletion', 'content') NOT NULL,
     item VARCHAR(80) NOT NULL,
     summary VARCHAR(500) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -158,8 +158,35 @@ CREATE TABLE IF NOT EXISTS change_logs (
     INDEX (area)
 );
 
--- area 'admin' = changes to admin accounts (Admin > Super admin), 'password' = an admin changed their own password. Also upgrades a change_logs table made before it existed.
-ALTER TABLE change_logs MODIFY area ENUM ('room', 'reward', 'reward_type', 'points', 'password', 'admin') NOT NULL;
+-- area 'admin' = changes to admin accounts (Admin > Super admin), 'password' = an admin changed their own password, 'deletion' = deletion requests (requested, approved, rejected), 'content' = website content (Admin > Website content: text, images, resets). Also upgrades a change_logs table made before it existed.
+ALTER TABLE change_logs MODIFY area ENUM ('room', 'reward', 'reward_type', 'points', 'password', 'admin', 'deletion', 'content') NOT NULL;
+
+-- Deletion requests (Admin > Reports > Delete old records; reviewed in Admin > Super admin). An admin asks to delete old reservations (by created month) or payments (by submitted month) in a month range; a super admin approves or rejects.
+-- Only completed reservations, and cancelled ones with no refund pending, are eligible (with their payments). record_count = eligible records when requested, then the number actually deleted once approved.
+CREATE TABLE IF NOT EXISTS deletion_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    target ENUM ('reservations', 'payments') NOT NULL,
+    from_month CHAR(7) NOT NULL,
+    to_month CHAR(7) NOT NULL,
+    requested_by VARCHAR(80) NOT NULL,
+    record_count INT NOT NULL DEFAULT 0,
+    status ENUM ('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by VARCHAR(80) NULL,
+    reviewed_at DATETIME NULL,
+    note VARCHAR(255) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX (status),
+    INDEX (created_at)
+);
+
+-- Editable website content (Admin > Website content, super admin only). Only what an admin changed is stored: k = content key, v = the text or the uploaded image path (uploads/site-*),
+-- updated_by / updated_at = the last change. A key with no row shows its default text or image. Each change is also written to change_logs (area 'content').
+CREATE TABLE IF NOT EXISTS site_content (
+    k VARCHAR(60) PRIMARY KEY,
+    v TEXT,
+    updated_by VARCHAR(80) NULL,
+    updated_at DATETIME NULL
+);
 
 -- Default rooms (only added when the rooms table is empty)
 INSERT INTO rooms (name, type, rate, base_cap, max_cap, active)

@@ -4,7 +4,7 @@ include 'head.php'; ?>
 <section class="wrap ntwrap">
     <div class="nthead">
         <div>
-            <h1 data-t>Notifications</h1>
+            <h1<?= scdt($pdo, 'notifications_title', 'Notifications') ?>><?= scx($pdo, 'notifications_title', 'Notifications') ?></h1>
             <p class="mu" id="ntSub" aria-live="polite"></p>
         </div>
         <button type="button" class="ntBtn" id="ntAll" disabled data-t>Mark all as read</button>

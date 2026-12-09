@@ -25,6 +25,9 @@
         </main>
     </div>
     <script src="assets/app.js"></script>
+<?php if (!empty($isSuper)): ?>
+    <script src="assets/super.js"></script>
+<?php endif; ?>
     <script src="assets/admin.js"></script>
 </body>
 

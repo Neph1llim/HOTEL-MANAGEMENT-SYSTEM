@@ -3,17 +3,24 @@ $bodyClass = 'flow';
 include 'head.php'; ?>
 <section class="wrap pagehead">
     <p class="eyebrow" data-t>Terms and conditions</p>
-    <h1 data-t>Policies</h1>
-    <p class="lead" data-t>Please read these terms before you reserve. By booking with Bella Vista you agree to them.</p>
+    <h1<?= scdt($pdo, 'policies_title', 'Policies') ?>><?= scx($pdo, 'policies_title', 'Policies') ?></h1>
+    <p class="lead"<?= scdt($pdo, 'policies_intro', 'Please read these terms before you reserve. By booking with Bella Vista you agree to them.') ?>><?= scp($pdo, 'policies_intro', 'Please read these terms before you reserve. By booking with Bella Vista you agree to them.') ?></p>
 </section>
 <section class="wrap policies">
-    <div class="card stayinfo"><b data-t>Check-in and check-out</b><p><span data-t>Check-in</span> 2:00 PM &middot; <span data-t>Check-out</span> 12:00 NN</p></div>
+    <div class="card stayinfo"><b data-t>Check-in and check-out</b><p><span data-t>Check-in</span> <?= scx($pdo, 'checkin_time', '2:00 PM') ?> &middot; <span data-t>Check-out</span> <?= scx($pdo, 'checkout_time', '12:00 NN') ?></p></div>
     <ol class="plist">
-        <li><span class="pnum">1</span><div><h3 data-t>Downpayment</h3><p data-t>A downpayment secures your reservation. The balance is paid at check-in.</p></div></li>
-        <li><span class="pnum">2</span><div><h3 data-t>Cancellation</h3><p data-t>Cancellations less than 3 days before check-in are non-refundable.</p></div></li>
-        <li><span class="pnum">3</span><div><h3 data-t>Damage</h3><p data-t>Guests are billed for any damage or loss to hotel property, furniture or fixtures.</p></div></li>
-        <li><span class="pnum">4</span><div><h3 data-t>No smoking</h3><p data-t>Smoking inside guest rooms is prohibited. Violations are fined ₱2,000.</p></div></li>
-        <li><span class="pnum">5</span><div><h3 data-t>Quiet hours</h3><p data-t>Keep noise low after 10:00 PM around the accommodation areas.</p></div></li>
+        <?php
+        /* each policy's title and text are editable (Admin > Website content: policy_N_title, policy_N_text); these are the defaults */
+        $policies = [
+            1 => ['Downpayment', 'A downpayment secures your reservation. The balance is paid at check-in.'],
+            2 => ['Cancellation', 'Cancellations less than 3 days before check-in are non-refundable.'],
+            3 => ['Damage', 'Guests are billed for any damage or loss to hotel property, furniture or fixtures.'],
+            4 => ['No smoking', 'Smoking inside guest rooms is prohibited. Violations are fined ₱2,000.'],
+            5 => ['Quiet hours', 'Keep noise low after 10:00 PM around the accommodation areas.'],
+        ];
+        foreach ($policies as $n => [$pTitle, $pText]): ?>
+            <li><span class="pnum"><?= $n ?></span><div><h3<?= scdt($pdo, "policy_{$n}_title", $pTitle) ?>><?= scx($pdo, "policy_{$n}_title", $pTitle) ?></h3><p<?= scdt($pdo, "policy_{$n}_text", $pText) ?>><?= scp($pdo, "policy_{$n}_text", $pText) ?></p></div></li>
+        <?php endforeach; ?>
     </ol>
 </section>
 <?php include 'foot.php'; ?>
