@@ -24,8 +24,8 @@ $rooms = $pdo->query('SELECT id,name,type,rate,base_cap,max_cap,image FROM rooms
 <section class="flowhero">
     <div class="wrap">
         <p class="steps"><b data-t>1 Reservation</b><span>›</span><span data-t>2 Payment</span></p>
-        <h1 data-t>Let’s plan your Bella Vista experience.</h1>
-        <p data-t>Choose your room and dates. You will upload your 50% downpayment proof on the next page.</p>
+        <h1<?= scdt($pdo, 'make_title', 'Let’s plan your Bella Vista experience.') ?>><?= scx($pdo, 'make_title', 'Let’s plan your Bella Vista experience.') ?></h1>
+        <p<?= scdt($pdo, 'make_intro', 'Choose your room and dates. You will upload your 50% downpayment proof on the next page.') ?>><?= scp($pdo, 'make_intro', 'Choose your room and dates. You will upload your 50% downpayment proof on the next page.') ?></p>
     </div>
 </section>
 <section id="make" class="wrap flowbody">
@@ -59,11 +59,12 @@ $rooms = $pdo->query('SELECT id,name,type,rate,base_cap,max_cap,image FROM rooms
 <dialog id="tc">
     <h3 data-t>Terms and conditions</h3>
     <ol>
-        <li data-t>Downpayment: A downpayment secures your reservation. The balance is paid at check-in.</li>
-        <li data-t>Cancellation: Cancellations less than 3 days before check-in are non-refundable.</li>
-        <li data-t>Damage: Guests are billed for any damage or loss to hotel property, furniture or fixtures.</li>
-        <li data-t>No smoking: Smoking inside guest rooms is prohibited. Violations are fined ₱2,000.</li>
-        <li data-t>Quiet hours: Keep noise low after 10:00 PM around the accommodation areas.</li>
+        <?php /* the same policies as policies.php (Admin > Website content: policy_N_title, policy_N_text); POLICIES holds the defaults */
+        foreach (POLICIES as $i => [$pTitle, $pText]):
+            $pt = sc($pdo, 'policy_' . ($i + 1) . '_title', $pTitle);
+            $px = sc($pdo, 'policy_' . ($i + 1) . '_text', $pText); ?>
+        <li<?= $pt === $pTitle && $px === $pText ? ' data-t' : '' ?>><?= htmlspecialchars($pt . ': ' . $px, ENT_QUOTES, 'UTF-8') ?></li>
+        <?php endforeach; ?>
     </ol>
     <div class="row"><button class="btn gold" id="tcAgree" type="button" data-t>I agree</button><button class="btn ghost" id="cancelTc" type="button" data-t>Close</button></div>
 </dialog>

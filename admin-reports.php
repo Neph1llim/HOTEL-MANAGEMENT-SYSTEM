@@ -37,6 +37,7 @@ require __DIR__ . '/admin-top.php';
                         <option value="reward">Rewards</option>
                         <option value="reward_type">Reward types</option>
                         <option value="points">Points rate</option>
+                        <option value="deletion">Deletion requests</option>
                     </select></label><label>From<input type="date" name="from" required></label><label>To<input
                         type="date" name="to" required></label><button class="btn">Open report</button>
             </form>

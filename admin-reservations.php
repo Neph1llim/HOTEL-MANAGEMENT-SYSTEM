@@ -13,6 +13,7 @@ require __DIR__ . '/admin-top.php';
                     <option>completed</option>
                     <option>cancelled</option>
                 </select>
+                <button type="button" class="btn sm ghost" id="delbtn" style="margin-left:auto">Delete records</button>
             </div>
             <style>
                 /* Bounded scroll area, scoped to this page */
@@ -54,4 +55,5 @@ require __DIR__ . '/admin-top.php';
                 })();
             </script>
             <?php require __DIR__ . '/admin-refund-dialog.php'; ?>
+            <?php $delTarget = 'reservations'; require __DIR__ . '/admin-delete-dialog.php'; ?>
 <?php require __DIR__ . '/admin-bottom.php'; ?>

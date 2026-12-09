@@ -24,7 +24,7 @@ function logChange($pdo,$area,$item,$summary){
 }
 function changeLogRows($pdo,$area,$from,$to,$q,$kind,$withAdmin,$limit){
  $w=[];$p=[];
- if(in_array($area,['room','reward','reward_type','points','password','admin'],true)){$w[]='area=?';$p[]=$area;}
+ if(in_array($area,['room','reward','reward_type','points','password','admin','deletion','content'],true)){$w[]='area=?';$p[]=$area;}
  if(!$withAdmin)$w[]='area<>"admin"';
  if($kind==='destructive')$w[]='(summary LIKE "Deleted%" OR summary LIKE "Deactivated%" OR summary LIKE "Password reset%" OR summary LIKE "Role:%")';
  if(preg_match('/^\d{4}-\d{2}-\d{2}$/',$from)){$w[]='created_at>=?';$p[]="$from 00:00:00";}
@@ -43,6 +43,25 @@ function adminById($pdo,$id){$s=$pdo->prepare('SELECT id,username,role,active FR
 function otherSupers($pdo,$id){$n=0;foreach($pdo->query('SELECT id FROM admins WHERE role="superadmin" AND active=1 FOR UPDATE')->fetchAll() as $x)if((int)$x['id']!==(int)$id)$n++;return $n;}
 function adminPwErr($pw){if(mb_strlen($pw)<8)return 'The password needs at least 8 characters';if(strlen($pw)>72)return 'The password can be at most 72 characters';return null;}
 function resById($pdo,$id,$lock=false){$s=$pdo->prepare('SELECT * FROM reservations WHERE id=?'.($lock?' FOR UPDATE':''));$s->execute([$id]);return $s->fetch();}
+/* deletion requests. Eligible = completed reservations, or cancelled ones with no refund pending (refund settled or none); their payments go with them. Reservations match by created_at month, payments by the month they were submitted. Vouchers and notifications have no foreign key to reservations and are kept. */
+const DEL_OK='(r.status="completed" OR (r.status="cancelled" AND r.refund_status<>"pending"))';
+/* 'YYYY-MM' from/to -> [start, end) datetimes, or an error message string */
+function delRange($f,$t){
+ if(!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$f)||!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/',$t))return 'Choose a valid From and To month';
+ if($f>$t)return 'The From month must not be after the To month';
+ return ["$f-01 00:00:00",date('Y-m-d 00:00:00',strtotime("$t-01 +1 month"))];
+}
+/* records in range: found, eligible, skipped. $lock = FOR UPDATE (call inside a transaction) */
+function delCount($pdo,$tg,$rg,$lock=false){
+ $pay=$tg==='payments';$c=$pay?'p':'r';
+ $s=$pdo->prepare('SELECT COUNT(*) found,COALESCE(SUM('.DEL_OK.'),0) eligible FROM '.($pay?'payments p JOIN reservations r ON r.id=p.reservation_id':'reservations r')." WHERE $c.created_at>=? AND $c.created_at<?".($lock?' FOR UPDATE':''));
+ $s->execute($rg);$x=$s->fetch();
+ return ['found'=>(int)$x['found'],'eligible'=>(int)$x['eligible'],'skipped'=>(int)$x['found']-(int)$x['eligible']];
+}
+function delRows($pdo,$w,$o,$p=[],$lim=100){
+ $s=$pdo->prepare('SELECT id,target,from_month,to_month,requested_by,record_count,status,reviewed_by,DATE_FORMAT(reviewed_at,"%b %e, %Y %l:%i %p") reviewed_at,note,DATE_FORMAT(created_at,"%b %e, %Y %l:%i %p") created_at FROM deletion_requests WHERE '.$w.' ORDER BY '.$o.' LIMIT '.(int)$lim);
+ $s->execute($p);return $s->fetchAll();
+}
 /* what the wheel needs to draw each slice: its name and kind (VIP slices are gold) */
 function wheelSlices($pr){$o=[];foreach($pr as $p)$o[]=['label'=>$p['label'],'kind'=>$p['base']];return $o;}
 /* a voucher can be given as its id or as its code (VCH-<id>); returns the id or null */
@@ -114,6 +133,32 @@ function roomImgSave($pdo,$id,$ext){
  $pdo->prepare('UPDATE rooms SET image=? WHERE id=?')->execute(["assets/img/rooms/$name",$id]);
  if(strpos($old,'assets/img/rooms/')===0&&is_file(__DIR__.'/'.$old))@unlink(__DIR__.'/'.$old);
  return "assets/img/rooms/$name";
+}
+/* site content (Admin > Website content, super admin). contentTextErr() checks one text value against the siteKeys() registry: returns an error text or null, and sets $out to the cleaned value. Images use roomImgErr() for the same checks as room images. */
+function contentTextErr($k,$v,&$out){
+ $r=siteKeys()[$k]??null;
+ if(!$r||$r['type']==='image')return 'Unknown content key';
+ if(!is_scalar($v)||!mb_check_encoding((string)$v,'UTF-8'))return "{$r['label']}: enter plain text";
+ $v=preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/','',str_replace(["\r\n","\r"],"\n",(string)$v));
+ $v=$r['type']==='textarea'?trim($v):trim(preg_replace('/\s+/u',' ',$v));
+ if($v==='')return "{$r['label']} cannot be empty (use Reset to restore the default)";
+ if(mb_strlen($v)>$r['max'])return "{$r['label']} can be at most {$r['max']} characters";
+ if($r['type']==='email'&&!filter_var($v,FILTER_VALIDATE_EMAIL))return 'Enter a valid email address';
+ $out=$v;return null;
+}
+function contentLabel($r){return $r['page'].': '.$r['label'];}
+/* deletes an uploaded content image from uploads/ (only files this feature made: uploads/site-*) */
+function contentImgDrop($p){$p=(string)$p;if(strpos($p,'uploads/site-')===0&&strpos($p,'..')===false&&is_file(__DIR__.'/'.$p))@unlink(__DIR__.'/'.$p);}
+/* stores the uploaded image of one content key in uploads/ (the old file is removed) and returns its path */
+function contentImgSave($pdo,$k,$ext,$by){
+ $dir=__DIR__.'/uploads';if(!is_dir($dir)&&!mkdir($dir,0755,true))throw new Exception('Could not create the uploads folder');
+ $name="site-$k-".time().'-'.bin2hex(random_bytes(3)).".$ext";
+ if(!move_uploaded_file($_FILES['image']['tmp_name'],"$dir/$name"))throw new Exception('Could not save the image');
+ $s=$pdo->prepare('SELECT v FROM site_content WHERE k=?');$s->execute([$k]);$old=(string)$s->fetchColumn();
+ try{$pdo->prepare('INSERT INTO site_content(k,v,updated_by,updated_at) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE v=VALUES(v),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)')->execute([$k,"uploads/$name",$by,date('Y-m-d H:i:s')]);}
+ catch(Throwable $e){@unlink("$dir/$name");throw $e;}
+ contentImgDrop($old);siteContent($pdo,true);
+ return "uploads/$name";
 }
 try{switch($a){
 case 'search':
@@ -734,5 +779,109 @@ case 'super_delete':
  $pdo->prepare('DELETE FROM admins WHERE id=?')->execute([$id]);
  logChange($pdo,'admin',$t['username'],"Deleted account (role: {$t['role']})");
  $pdo->commit();j(['ok'=>1]);
+case 'del_preview': /* how many records a deletion for this range would remove */
+ adm();$tg=P('target');
+ if(!in_array($tg,['reservations','payments'],true))j(['error'=>'Choose what to delete'],422);
+ $rg=delRange(P('from'),P('to'));if(is_string($rg))j(['error'=>$rg],422);
+ j(['ok'=>1]+delCount($pdo,$tg,$rg));
+case 'del_request':
+ adm();$tg=P('target');$f=P('from');$t=P('to');
+ if(!in_array($tg,['reservations','payments'],true))j(['error'=>'Choose what to delete'],422);
+ $rg=delRange($f,$t);if(is_string($rg))j(['error'=>$rg],422);
+ $pdo->beginTransaction();
+ $c=delCount($pdo,$tg,$rg);
+ if(!$c['eligible']){$pdo->rollBack();j(['error'=>'No eligible records in that range'.($c['found']?" ({$c['found']} found, none completed or cancelled/refunded)":'')],422);}
+ $s=$pdo->prepare('SELECT 1 FROM deletion_requests WHERE status="pending" AND target=? AND from_month=? AND to_month=?');$s->execute([$tg,$f,$t]);
+ if($s->fetch()){$pdo->rollBack();j(['error'=>'A request for this range is already waiting for approval'],422);}
+ $pdo->prepare('INSERT INTO deletion_requests(target,from_month,to_month,requested_by,record_count) VALUES(?,?,?,?,?)')->execute([$tg,$f,$t,$_SESSION['admin_name'],$c['eligible']]);
+ $id=(int)$pdo->lastInsertId();
+ logChange($pdo,'deletion',"Request #$id","Requested deletion of {$c['eligible']} $tg ($f to $t)".($c['skipped']?", {$c['skipped']} not eligible":''));
+ $pdo->commit();j(['ok'=>1,'id'=>$id]+$c);
+case 'del_my_requests':
+ adm();
+ j(['rows'=>delRows($pdo,'requested_by=?','id DESC',[$_SESSION['admin_name']])]);
+case 'super_del_list': /* pending (oldest first) plus the last 50 reviewed */
+ superadm();
+ j(['pending'=>delRows($pdo,'status="pending"','id'),'history'=>delRows($pdo,'status<>"pending"','reviewed_at DESC,id DESC',[],50)]);
+case 'super_del_approve': /* re-counts and deletes in one transaction: payments first (foreign key), then the reservations */
+ $me=superadm();
+ $pdo->beginTransaction();
+ $s=$pdo->prepare('SELECT * FROM deletion_requests WHERE id=? FOR UPDATE');$s->execute([P('id')]);$q=$s->fetch();
+ if(!$q){$pdo->rollBack();j(['error'=>'Request not found'],404);}
+ if($q['status']!=='pending'){$pdo->rollBack();j(['error'=>'This request was already '.$q['status']],422);}
+ $rg=delRange($q['from_month'],$q['to_month']);
+ $c=delCount($pdo,$q['target'],$rg,true);
+ if(!$c['eligible']){$pdo->rollBack();j(['error'=>'No eligible records are left in that range. Reject this request instead.'],422);}
+ $nr=0;
+ if($q['target']==='payments'){
+  $st=$pdo->prepare('DELETE p FROM payments p JOIN reservations r ON r.id=p.reservation_id WHERE p.created_at>=? AND p.created_at<? AND '.DEL_OK);$st->execute($rg);$np=$st->rowCount();
+ }else{
+  $st=$pdo->prepare('DELETE p FROM payments p JOIN reservations r ON r.id=p.reservation_id WHERE r.created_at>=? AND r.created_at<? AND '.DEL_OK);$st->execute($rg);$np=$st->rowCount();
+  $st=$pdo->prepare('DELETE r FROM reservations r WHERE r.created_at>=? AND r.created_at<? AND '.DEL_OK);$st->execute($rg);$nr=$st->rowCount();
+ }
+ $what=$q['target']==='payments'?"$np payments":"$nr reservations and $np payments";
+ $note="Deleted $what".($c['skipped']?"; skipped {$c['skipped']} not completed or cancelled/refunded":'');
+ $pdo->prepare('UPDATE deletion_requests SET status="approved",reviewed_by=?,reviewed_at=?,record_count=?,note=? WHERE id=?')->execute([$me['username'],date('Y-m-d H:i:s'),$q['target']==='payments'?$np:$nr,$note,$q['id']]);
+ logChange($pdo,'deletion',"Request #{$q['id']}","Deleted $what ({$q['from_month']} to {$q['to_month']}), requested by {$q['requested_by']}".($c['skipped']?"; {$c['skipped']} skipped":''));
+ $pdo->commit();j(['ok'=>1,'reservations'=>$nr,'payments'=>$np,'skipped'=>$c['skipped']]);
+case 'super_del_reject':
+ $me=superadm();$why=mb_substr(P('reason'),0,255)?:null;
+ $pdo->beginTransaction();
+ $s=$pdo->prepare('SELECT * FROM deletion_requests WHERE id=? FOR UPDATE');$s->execute([P('id')]);$q=$s->fetch();
+ if(!$q){$pdo->rollBack();j(['error'=>'Request not found'],404);}
+ if($q['status']!=='pending'){$pdo->rollBack();j(['error'=>'This request was already '.$q['status']],422);}
+ $pdo->prepare('UPDATE deletion_requests SET status="rejected",reviewed_by=?,reviewed_at=?,note=? WHERE id=?')->execute([$me['username'],date('Y-m-d H:i:s'),$why,$q['id']]);
+ logChange($pdo,'deletion',"Request #{$q['id']}","Rejected deletion of {$q['record_count']} {$q['target']} ({$q['from_month']} to {$q['to_month']}), requested by {$q['requested_by']}".($why?": $why":''));
+ $pdo->commit();j(['ok'=>1]);
+case 'content_get': /* Admin > Website content: every key grouped by page, with its current value, its default and who last changed it */
+ superadm();
+ $rows=[];foreach($pdo->query('SELECT k,updated_by,DATE_FORMAT(updated_at,"%b %e, %Y %l:%i %p") upd FROM site_content')->fetchAll() as $x)$rows[$x['k']]=$x;
+ $g=[];
+ foreach(siteKeys() as $k=>$r){
+  $x=$rows[$k]??null;$g[$r['page']]['page']=$r['page'];
+  $g[$r['page']]['items'][]=['key'=>$k,'label'=>$r['label'],'type'=>$r['type'],'max'=>$r['max'],'value'=>sc($pdo,$k),'default'=>$r['default'],'custom'=>$x?1:0,'updated_by'=>$x['updated_by']??null,'updated_at'=>$x['upd']??null];
+ }
+ j(['groups'=>array_values($g)]);
+case 'content_save': /* "Save": the edited text keys. items = JSON {key: text} (or k + v for one key). All valid or nothing is saved; keys whose text did not change are skipped. */
+ $me=superadm();
+ $items=json_decode($_POST['items']??'',true);
+ if(!is_array($items)&&P('k')!=='')$items=[P('k')=>$_POST['v']??''];
+ if(!is_array($items)||!$items)j(['error'=>'There are no changes to save'],422);
+ $new=[];
+ foreach($items as $k=>$v){
+  if($e=contentTextErr((string)$k,$v,$out))j(['error'=>$e],422);
+  $new[(string)$k]=$out;
+ }
+ $reg=siteKeys();$n=0;$ts=date('Y-m-d H:i:s');
+ $pdo->beginTransaction();
+ $up=$pdo->prepare('INSERT INTO site_content(k,v,updated_by,updated_at) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE v=VALUES(v),updated_by=VALUES(updated_by),updated_at=VALUES(updated_at)');
+ foreach($new as $k=>$v){
+  $old=sc($pdo,$k);if($old===$v)continue;
+  $up->execute([$k,$v,$me['username'],$ts]);
+  logChange($pdo,'content',contentLabel($reg[$k]),(mb_strlen($old)<=60&&mb_strlen($v)<=60&&strpos($old.$v,"\n")===false)?"Text: $old → $v":'Text updated ('.mb_strlen($v).' characters)');
+  $n++;
+ }
+ $pdo->commit();siteContent($pdo,true);
+ j(['ok'=>1,'saved'=>$n]);
+case 'content_image': /* upload or replace one image key (multipart: k + image). Same checks as room images: PNG, JPG or WEBP under 3 MB. */
+ $me=superadm();
+ $r=siteKeys()[P('k')]??null;
+ if(!$r||$r['type']!=='image')j(['error'=>'Unknown image'],422);
+ if($e=roomImgErr($ext))j(['error'=>$e],422);
+ if(!$ext)j(['error'=>'Choose an image to upload'],422);
+ $path=contentImgSave($pdo,P('k'),$ext,$me['username']);
+ logChange($pdo,'content',contentLabel($r),'Image replaced');
+ j(['ok'=>1,'image'=>$path]);
+case 'content_reset': /* put one key back to its default; an uploaded image file is removed from uploads/ */
+ superadm();
+ $r=siteKeys()[P('k')]??null;
+ if(!$r)j(['error'=>'Unknown content key'],422);
+ $s=$pdo->prepare('SELECT v FROM site_content WHERE k=?');$s->execute([P('k')]);$old=$s->fetchColumn();
+ if($old===false)j(['ok'=>1,'reset'=>0,'value'=>$r['default']]);
+ $pdo->prepare('DELETE FROM site_content WHERE k=?')->execute([P('k')]);
+ if($r['type']==='image')contentImgDrop($old);
+ logChange($pdo,'content',contentLabel($r),'Reset to default');
+ siteContent($pdo,true);
+ j(['ok'=>1,'reset'=>1,'value'=>$r['default']]);
 default:j(['error'=>'Unknown action'],400);
 }}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();j(['error'=>'Server error: '.$e->getMessage()],500);}

@@ -14,7 +14,7 @@ function vd($d, $def)
     $x = date_create_from_format('Y-m-d', (string) $d);
     return ($x && $x->format('Y-m-d') == $d) ? $d : $def;
 }
-$AREA = ['room' => 'Rooms & Rates', 'reward' => 'Rewards', 'reward_type' => 'Reward types', 'points' => 'Points rate'];
+$AREA = ['room' => 'Rooms & Rates', 'reward' => 'Rewards', 'reward_type' => 'Reward types', 'points' => 'Points rate', 'deletion' => 'Deletion requests'];
 $from = vd($_GET['from'] ?? '', date('Y-m-01'));
 $to = vd($_GET['to'] ?? '', date('Y-m-t'));
 if ($from > $to)
@@ -146,7 +146,7 @@ $fmt = fn($d) => date('M j, Y', strtotime($d));
             </tbody>
         </table>
         <p class="mu rpnote">Each entry is recorded automatically when an admin saves a change to rooms and rates,
-            wheel rewards, reward types or the points rate. Dates and times are the server's local time. The list shows
+            wheel rewards, reward types, the points rate or deletion requests. Dates and times are the server's local time. The list shows
             the most recent 1,000 changes in the chosen period.</p>
     </main>
 </body>

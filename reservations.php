@@ -1,4 +1,5 @@
-<?php include 'head.php'; ?>
+<?php require 'config.php';
+include 'head.php'; ?>
 <style>
 /* reservation cards (scoped to this page) */
 #bklist { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1.2rem }
@@ -27,7 +28,7 @@
 .bkact .btn { flex: 1 1 140px; justify-content: center; text-align: center }
 </style>
 <section class="wrap">
-    <h1 data-t>My reservations</h1>
+    <h1<?= scdt($pdo, 'reservations_title', 'My reservations') ?>><?= scx($pdo, 'reservations_title', 'My reservations') ?></h1>
     <p class="bklink"><a href="notifications.php"><span data-t>Notifications</span> &rarr;</a></p>
     <div id="bklist" class="grid"></div>
 </section>

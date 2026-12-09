@@ -183,7 +183,6 @@ if ($('#dash')) {
         const my = ++seq, d = {}; if (ovSel) d.month = ovSel; if (SEARCH) d.q = SEARCH; if (PSTATUS) d.ps = PSTATUS; const r = await post('dash', d);
         if (my != seq) return; /* a newer request (month change, poll) is already on its way */
         if (r.error) { $('#af-wrap').hidden = false; $('#dash').hidden = true; return }
-        if (r.role === 'superadmin') { location.replace('admin-super.php'); return }   /* super admins use admin-super.php only */
         $('#af-wrap').hidden = true; $('#dash').hidden = false; const s = r.stats; RES = r.res; ROOMS = r.rooms;
         const occ = r.rooms.filter(m => m.occ > 0).length;
         NOWM = r.now_month; MAXM = r.max_month;
@@ -201,7 +200,7 @@ if ($('#dash')) {
         if (window.loadSuper) loadSuper();
     };
 
-    af.onsubmit = async e => { e.preventDefault(); const r = await post('login', Object.fromEntries(new FormData(af))); $('#aerr').textContent = r.error || ''; if (!r.error) { if (r.role === 'superadmin') location.replace('admin-super.php'); else load() } };
+    af.onsubmit = async e => { e.preventDefault(); const r = await post('login', Object.fromEntries(new FormData(af))); $('#aerr').textContent = r.error || ''; if (!r.error) load() };
     $('#logout').onclick = async () => { await post('logout'); load() };
     if ($('#rfilter')) {
         const h = location.hash.slice(1); if (['pending', 'approved', 'completed', 'cancelled'].includes(h)) $('#rfilter').value = h;
@@ -587,7 +586,7 @@ if ($('#dash')) {
 
     /* change logs (Reports page): who changed what, and when */
     if ($('#clog')) {
-        const cf = $('#clf'), AREA = { room: 'Room', reward: 'Reward', reward_type: 'Reward type', points: 'Points rate', password: 'Password', admin: 'Admin account' };
+        const cf = $('#clf'), AREA = { room: 'Room', reward: 'Reward', reward_type: 'Reward type', points: 'Points rate', password: 'Password', admin: 'Admin account', deletion: 'Deletion request' };
         const loadLogs = async () => {
             const r = await post('changelog_get', Object.fromEntries(new FormData(cf))); if (r.error) return;
             $('#clwrap').hidden = false;

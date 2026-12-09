@@ -1,7 +1,7 @@
 <?php require 'config.php';
 include 'head.php'; ?>
 <section class="wrap narrow">
-  <h1 data-t>My points and rewards</h1>
+  <h1<?= scdt($pdo, 'rewards_title', 'My points and rewards') ?>><?= scx($pdo, 'rewards_title', 'My points and rewards') ?></h1>
   <p id="rmsg" class="err"></p>
   <p class="pts"><b id="pts">0</b> <span data-t>points</span></p>
   <p class="mu" data-t>You earn <?= pctText(pointsPercent($pdo)) ?>% of what you spend after each completed stay. Each
@@ -12,7 +12,7 @@ include 'head.php'; ?>
 </section>
 <section class="wrap mgSection" id="minigames">
   <header class="mgIntro">
-    <h2>Daily minigames</h2>
+    <h2><?= scx($pdo, 'rewards_minigames_title', 'Daily minigames') ?></h2>
     <p class="mu">Play each game once a day to earn up to 5 points per game (10 a day). You need at least one completed
       stay.</p>
     <div class="mgToday"><span>Today’s minigame points</span><b><span id="mgSum">0</span> / 10</b><i class="mgDay"><i
@@ -57,11 +57,11 @@ include 'head.php'; ?>
   </div>
 </section>
 <section class="wrap narrow">
-  <h2 id="vouchers" data-t>Your vouchers</h2>
+  <h2 id="vouchers"<?= scdt($pdo, 'rewards_vouchers_title', 'Your vouchers') ?>><?= scx($pdo, 'rewards_vouchers_title', 'Your vouchers') ?></h2>
   <?php $vd = (int) $pdo->query("SELECT v FROM settings WHERE k='voucher_days'")->fetchColumn() ?: 30; ?>
   <p class="mu" data-t>New vouchers are valid for <?= $vd ?> days. Book before the use-by date.</p>
   <ul id="vl" class="list"></ul>
-  <h2 data-t>What you can win</h2>
+  <h2<?= scdt($pdo, 'rewards_prizes_title', 'What you can win') ?>><?= scx($pdo, 'rewards_prizes_title', 'What you can win') ?></h2>
   <ul class="list"><?php foreach (wheelPrizes($pdo) as $p)
     echo '<li><span data-pz>' . htmlspecialchars($p['label']) . '</span><b>' . pctText($p['chance']) . '%</b></li>'; ?>
   </ul>
