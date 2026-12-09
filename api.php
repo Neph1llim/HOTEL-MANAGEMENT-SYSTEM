@@ -640,19 +640,20 @@ case 'type_delete': /* only a custom type that no wheel reward uses */
  $pdo->prepare('DELETE FROM reward_types WHERE code=?')->execute([$code]);
  logChange($pdo,'reward_type',$t['label'],'Deleted reward type');
  j(['ok'=>1,'types'=>rewardTypes($pdo)]);
-case 'voucher_find': /* Admin > Rewards > Give a voucher: find the guest by mobile number, email, or first + last name (exact; names ignore upper/lower case) */
+case 'voucher_find': /* Admin > Rewards > Give a voucher: find the guest with one search box: mobile number, email, first name, last name or full name (exact; names ignore upper/lower case) */
  adm();
- $ph=str_replace([' ','-','+'],'',P('phone'));$em=P('email');
- $fn=preg_replace('/\s+/u',' ',P('first_name'));$ln=preg_replace('/\s+/u',' ',P('last_name'));
- if(($fn==='')!==($ln===''))j(['error'=>'Enter both the first name and the last name'],422);
- if($ph===''&&$em===''&&$fn==='')j(['error'=>'Enter a mobile number, an email, or the first and last name'],422);
+ $q=trim((string)preg_replace('/\s+/u',' ',P('q')));
+ if($q==='')j(['error'=>'Enter a mobile number, an email, or the full name'],422);
+ /* one box: what was typed decides how it is matched. Digits only = mobile number, contains @ = email, anything else = full name */
+ $digits=str_replace([' ','-','+'],'',$q);
+ $isPhone=ctype_digit($digits)&&strlen($digits)>=7;$isEmail=strpos($q,'@')!==false;
  $phoneSql='REPLACE(REPLACE(REPLACE(g.phone," ",""),"-",""),"+","")';
  $w=[];$bind=[];
- if($ph!==''){$w[]="$phoneSql=?";$bind[]=$ph;}
- if($em!==''){$w[]='LOWER(g.email)=LOWER(?)';$bind[]=$em;}
- if($fn!==''){ /* guests with first_name/last_name are matched on those; rows where they are empty fall back to the old single "name" column */
-  $w[]='((COALESCE(TRIM(g.first_name),"")<>"" AND COALESCE(TRIM(g.last_name),"")<>"" AND LOWER(TRIM(g.first_name))=LOWER(?) AND LOWER(TRIM(g.last_name))=LOWER(?)) OR ((COALESCE(TRIM(g.first_name),"")="" OR COALESCE(TRIM(g.last_name),"")="") AND LOWER(TRIM(g.name))=LOWER(?)))';
-  array_push($bind,$fn,$ln,$fn.' '.$ln);}
+ if($isPhone){$w[]="$phoneSql=?";$bind[]=$digits;}
+ elseif($isEmail){$w[]='LOWER(g.email)=LOWER(?)';$bind[]=$q;}
+ else{ /* name: a first name, a last name, or the full name, whole words only (so "cruz" finds "Juan Dela Cruz", "cru" does not) */
+  $w[]='(LOCATE(CONCAT(" ",LOWER(?)," "),CONCAT(" ",LOWER(TRIM(g.name))," "))>0 OR LOWER(TRIM(g.first_name))=LOWER(?) OR LOWER(TRIM(g.last_name))=LOWER(?) OR LOWER(CONCAT(TRIM(g.first_name)," ",TRIM(g.last_name)))=LOWER(?))';
+  array_push($bind,$q,$q,$q,$q);}
  $s=$pdo->prepare('SELECT g.id,g.name,g.first_name,g.last_name,g.email,g.phone,(g.pass IS NULL OR g.pass="") noacct FROM guests g WHERE '.implode(' OR ',$w).' ORDER BY g.id LIMIT 21');$s->execute($bind);$rows=$s->fetchAll();
  $more=count($rows)>20;$out=[];
  foreach(array_slice($rows,0,20) as $x){

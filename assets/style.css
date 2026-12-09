@@ -3424,3 +3424,27 @@ html[lang=tl] .top nav { gap: .3rem 1.1rem }
     .wc-grid, .wc-grid.imgs { grid-template-columns: 1fr }
     .wc-save { flex-direction: column; align-items: stretch; text-align: center }
 }
+
+/* ---- Rewards > Give a voucher: single search box ---- */
+#vgf {
+    grid-template-columns: minmax(0, 28rem) auto;
+    justify-content: start
+}
+
+#vgf .vgsearch {
+    min-width: 0
+}
+
+#vgf .vgsearch input {
+    width: 100%
+}
+
+#vgf .btn {
+    justify-self: start
+}
+
+@media(max-width:700px) {
+    #vgf {
+        grid-template-columns: 1fr
+    }
+}
