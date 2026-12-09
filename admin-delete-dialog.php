@@ -8,37 +8,36 @@ $delWhat = $delT === 'reservations'
 ?>
 <style>
     /* Delete records dialog, scoped to #dld */
-    #dld{border:0;border-radius:14px;padding:0;width:min(580px,94vw);max-height:90vh;max-height:90dvh;background:#FFFEFB;color:#0A2214;box-shadow:0 20px 60px rgba(10,34,20,.35);overflow:hidden}
+    #dld{border:1px solid color-mix(in srgb,var(--gold) 55%,var(--ln));border-radius:20px;padding:0;width:min(580px,94vw);max-width:none;max-height:90vh;max-height:90dvh;background:var(--sf);color:var(--tx);box-shadow:0 30px 80px -20px rgba(4,14,8,.6);overflow:hidden}
     #dld[open]{display:flex;flex-direction:column}
-    #dld::backdrop{background:rgba(10,34,20,.55)}
-    #dld .dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#0A2214;color:#F5F2EB;border-bottom:2px solid #D4AF37}
+    #dld .dl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--forest-d);color:var(--ivory);border-bottom:2px solid var(--gold)}
     #dld .dl-head h3{margin:0;font-size:1.1rem;color:inherit}
     #dld .dl-x{background:none;border:0;color:inherit;font-size:1.6rem;line-height:1;cursor:pointer;padding:0 4px}
     #dld .dl-x:disabled{opacity:.4;cursor:not-allowed}
     #dld .dl-body{padding:18px 20px 20px;overflow-y:auto;overscroll-behavior:contain}
-    #dld .dl-note{margin:0 0 14px;padding:10px 12px;border-left:4px solid #D4AF37;background:rgba(212,175,55,.14);border-radius:6px;font-size:.92rem;line-height:1.45}
-    #dld .dl-what{margin:0 0 14px;font-size:.88rem;opacity:.8}
+    #dld .dl-note{margin:0 0 14px;padding:10px 12px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);border-radius:6px;font-size:.92rem;line-height:1.45}
+    #dld .dl-what{margin:0 0 14px;font-size:.88rem;color:var(--mu)}
     #dld .dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    #dld .dl-grid fieldset{border:1px solid rgba(10,34,20,.18);border-radius:10px;padding:8px 10px 10px;margin:0;min-width:0}
+    #dld .dl-grid fieldset{border:1px solid var(--ln);border-radius:10px;padding:8px 10px 10px;margin:0;min-width:0}
     #dld .dl-grid legend{font-size:.8rem;font-weight:600;padding:0 6px}
     #dld .dl-grid .row{display:flex;gap:8px}
-    #dld .dl-grid select{flex:1;min-width:0;padding:7px 8px;border:1px solid rgba(10,34,20,.25);border-radius:8px;background:#fff;color:#0A2214;font:inherit}
+    #dld .dl-grid select{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);font:inherit}
     #dld .dl-count{margin:14px 0 2px;font-size:1.05rem;font-weight:600;min-height:1.4em}
-    #dld .dl-sub{margin:0 0 8px;font-size:.85rem;opacity:.8;min-height:1.2em}
-    #dld .dl-err{margin:6px 0;color:#B3261E;font-size:.9rem;min-height:1.1em}
-    #dld .dl-ok{margin:6px 0;color:#1B6B3A;font-size:.9rem}
+    #dld .dl-sub{margin:0 0 8px;font-size:.85rem;color:var(--mu);min-height:1.2em}
+    #dld .dl-err{margin:6px 0;color:var(--err);font-size:.9rem;min-height:1.1em}
+    #dld .dl-ok{margin:6px 0;color:var(--ok);font-size:.9rem}
     #dld .dl-actions,#dld .dl-conf .row{display:flex;gap:10px;flex-wrap:wrap}
-    #dld .dl-conf{margin-top:10px;padding:12px;border:1px solid #B3261E;border-radius:10px;background:rgba(179,38,30,.06)}
+    #dld .dl-conf{margin-top:10px;padding:12px;border:1px solid var(--err);border-radius:10px;background:color-mix(in srgb,var(--err) 8%,transparent)}
     #dld .dl-conf p{margin:0 0 10px;font-size:.92rem;line-height:1.45}
-    #dld h4{margin:22px 0 8px;padding-top:14px;border-top:1px solid rgba(10,34,20,.15);font-size:1rem}
+    #dld h4{margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--ln);font-size:1rem}
     #dld .dl-list{display:grid;gap:8px;max-height:240px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
-    #dld .dl-item{border:1px solid rgba(10,34,20,.15);border-radius:10px;padding:9px 11px;font-size:.88rem;line-height:1.4}
+    #dld .dl-item{border:1px solid var(--ln);border-radius:10px;padding:9px 11px;font-size:.88rem;line-height:1.4}
     #dld .dl-item .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
     #dld .dl-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;text-transform:capitalize}
-    #dld .dl-pill.pending{background:rgba(212,175,55,.25);color:#6B5500}
-    #dld .dl-pill.approved{background:rgba(27,107,58,.15);color:#1B6B3A}
-    #dld .dl-pill.rejected{background:rgba(179,38,30,.13);color:#B3261E}
-    #dld .dl-item .meta{opacity:.75;margin-top:3px}
+    #dld .dl-pill.pending{background:color-mix(in srgb,var(--gold) 25%,transparent);color:var(--acc-tx)}
+    #dld .dl-pill.approved{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+    #dld .dl-pill.rejected{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err)}
+    #dld .dl-item .meta{color:var(--mu);margin-top:3px}
     #dld .dl-item .why{margin-top:4px}
     @media (max-width:520px){#dld .dl-grid{grid-template-columns:1fr}}
 </style>

@@ -44,7 +44,7 @@
             const sig = JSON.stringify([ADM, ME]); if (sig == accSig) return; accSig = sig;
             $('#sat').innerHTML = '<thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>' + (ADM.map(a => {
                 const me = a.id == ME, on = +a.active, to = a.role == 'superadmin' ? 'admin' : 'superadmin', off = lastSuper(a) ? ' disabled title="The last active super admin cannot be changed"' : '';
-                const h = me ? '<small class="mu">This is you. Use Change password in the menu for your own password.</small>' :
+                const h = me ? '<small class="mu">This is you. Use the Change password tab for your own password.</small>' :
                     `<button class="btn sm ghost" type="button" data-sapw="${a.id}">Reset password</button>` +
                     `<button class="btn sm ghost" type="button" data-sarole="${a.id}" data-to="${to}"${off}>${to == 'superadmin' ? 'Make super admin' : 'Make admin'}</button>` +
                     `<button class="btn sm ghost" type="button" data-saact="${a.id}" data-on="${on ? 0 : 1}"${off}>${on ? 'Deactivate' : 'Reactivate'}</button>` +
@@ -81,21 +81,17 @@
         const drange = q => q.from_month == q.to_month ? mlab(q.from_month) : `${mlab(q.from_month)} to ${mlab(q.to_month)}`;
         const dwhat = (q, n) => `${n} ${q.target == 'payments' ? 'payment' : 'reservation'}${n == 1 ? '' : 's'}`;
         const dtarget = q => q.target == 'payments' ? 'Payments' : 'Reservations';
+        const dlist = q => [['Request', '#' + q.id], ['Requested by', q.requested_by], ['Target', dtarget(q)], ['Month range', drange(q)], ['Records requested', dwhat(q, +q.record_count)]]
+            .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
         let DEL = { pending: [], history: [] }, delSig = '', dBusy = false, dCur = null, dSeq = 0, dOk = false;
         const dMsg = (t, ok) => { const m = $('#sadmsg'); m.className = 'sa-msg ' + (ok ? 'ok' : 'err'); m.textContent = t || '' };
         const setBadge = n => $$('[data-del-badge]').forEach(b => { b.textContent = n; b.hidden = !n; b.setAttribute('aria-label', `${n} pending deletion request${n == 1 ? '' : 's'}`) });
-        /* Sidebar link with a pending-count badge. If admin-nav.php already has a link to #deletion-requests (with a
-           [data-del-badge] element) this does nothing; otherwise it copies the "Super admin" sidebar link. */
+        /* Pending-count badge on the "Admin management" sidebar link. The Deletion requests tab in admin-super.php carries
+           its own [data-del-badge]; setBadge updates every one of them. */
         const ensureNav = () => {
-            if ($('[data-del-link]') || document.querySelector('a[href*="#deletion-requests"]')) return;
-            const base = document.querySelector('a[href^="admin-super.php"]'); if (!base) return;
-            const a = base.cloneNode(true); a.href = 'admin-super.php#deletion-requests'; a.setAttribute('data-del-link', ''); a.removeAttribute('aria-current'); a.removeAttribute('id');
-            ['active', 'on', 'cur', 'current', 'sel', 'selected'].forEach(c => a.classList.remove(c));
-            const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); let t, done = false;
-            while ((t = w.nextNode())) if (t.nodeValue.trim()) { if (!done) { t.nodeValue = 'Deletion requests'; done = true } else t.nodeValue = '' }
-            if (!done) a.appendChild(document.createTextNode('Deletion requests'));
-            a.insertAdjacentHTML('beforeend', '<span class="nbadge" data-del-badge hidden>0</span>');
-            const host = base.closest('li'); if (host) { const li = host.cloneNode(false); li.appendChild(a); host.after(li) } else base.after(a)
+            const a = document.querySelector('.side nav a[href^="admin-super.php"]');
+            if (!a || a.querySelector('[data-del-badge]')) return;
+            a.insertAdjacentHTML('beforeend', '<span class="nbadge" data-del-badge hidden>0</span>')
         };
         const drawDel = () => {
             const sig = JSON.stringify(DEL); setBadge(DEL.pending.length); if (sig == delSig) return; delSig = sig;
@@ -114,7 +110,7 @@
         };
         ensureNav();
         const lockD = on => {
-            dBusy = on; $('#saddx').disabled = on; $('#saddok').disabled = on || !dOk; $('#sarx').disabled = on; $('#sarok').disabled = on
+            dBusy = on; $('#saddx').disabled = on; $('#saddk').disabled = on; $('#saddok').disabled = on || !dOk; $('#sarx').disabled = on; $('#sarjk').disabled = on; $('#sarok').disabled = on
         };
         $('#sadp').onclick = async e => {
             const b = e.target.closest('button'); if (!b || b.disabled || dBusy) return;
@@ -122,7 +118,7 @@
             dCur = q; dMsg('');
             if (b.dataset.sdap) {
                 dOk = false; $('#saddok').disabled = true; $('#sadderr').textContent = ''; $('#saddc').className = 'dwarn';
-                $('#saddi').textContent = `Request #${q.id} from ${q.requested_by}: ${dtarget(q).toLowerCase()} from ${drange(q)}.`;
+                $('#saddi').innerHTML = dlist(q);
                 $('#saddc').textContent = 'Counting the records that would be deleted…'; $('#sadd').showModal();
                 const my = ++dSeq; let r; try { r = await post('del_preview', { target: q.target, from: q.from_month, to: q.to_month }) } catch (_) { r = { error: 1 } }
                 if (my != dSeq || dCur !== q) return;
@@ -137,11 +133,11 @@
                 $('#saddok').disabled = !dOk; if (dOk) $('#saddok').focus()
             } else {
                 $('#sarf').reset(); $('#sarerr').textContent = '';
-                $('#sarji').textContent = `Request #${q.id} from ${q.requested_by}: ${dwhat(q, +q.record_count)} from ${drange(q)}. Nothing will be deleted. The admin will see your reason.`; $('#sarj').showModal()
+                $('#sarji').innerHTML = dlist(q); $('#sarj').showModal()
             }
         };
-        $('#saddx').onclick = () => { if (!dBusy) $('#sadd').close() };
-        $('#sarx').onclick = () => { if (!dBusy) $('#sarj').close() };
+        $('#saddx').onclick = $('#saddk').onclick = () => { if (!dBusy) $('#sadd').close() };
+        $('#sarx').onclick = $('#sarjk').onclick = () => { if (!dBusy) $('#sarj').close() };
         ['#sadd', '#sarj'].forEach(k => $(k).addEventListener('cancel', e => { if (dBusy) e.preventDefault() }));   /* Esc */
         $('#sadd').addEventListener('close', () => { dSeq++; dCur = null });
         $('#sarj').addEventListener('close', () => { dCur = null });
@@ -200,6 +196,23 @@
         };
         let ht; $('#sahf').addEventListener('input', e => { clearTimeout(ht); ht = setTimeout(() => loadSuper(true), e.target.name == 'q' ? 250 : 0) });
         $('#sahf').onsubmit = e => e.preventDefault();
+        /* ---- Admin management tabs: one section at a time, chosen by the URL hash (#sa-accounts, #sa-deletions, #sa-create,
+           #sa-history, #sa-password; the old #deletion-requests link opens the Deletion requests tab) ---- */
+        const TABS = ['accounts', 'deletions', 'create', 'history', 'password'];
+        const tabFromHash = () => {
+            const h = location.hash.slice(1);
+            if (h == 'deletion-requests') return 'deletions';
+            const k = h.replace(/^sa-/, ''); return TABS.includes(k) ? k : 'accounts'
+        };
+        const showTab = () => {
+            const cur = tabFromHash();
+            TABS.forEach(k => {
+                const sec = $('#sa-' + k); if (sec) sec.hidden = k != cur;
+                const t = document.querySelector(`[data-satab="${k}"]`);
+                if (t) { t.setAttribute('aria-selected', k == cur ? 'true' : 'false'); t.tabIndex = k == cur ? 0 : -1 }
+            })
+        };
+        addEventListener('hashchange', showTab); showTab();
         /* boot: super_list first, then keep both tables fresh every 15 seconds (this page only).
            On the shared layout admin.js calls window.loadSuper after every dashboard load instead. */
         if (!shared) {
